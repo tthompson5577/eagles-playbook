@@ -276,7 +276,7 @@ const PLAYS=[
    {cap:'1 fills the left slot. Quick, open, GREAT shot? Take it, or hit 5 on the block. Everyone filled the open spot.',a:[C(1,SP.ls,[-15,40]),P(4,5)]}
   ],end:'Three on one side: the first one down keeps running through the paint to the opposite corner, then fills back up to that wing. Kick it ahead to the new wing. Fill the open spot.'},
 
- {id:'five-out-hand',series:'5 Out',stage:4,title:'5 Out: Dribble-At Handoff',sub:'Post up top, dribbles at a guard',
+ {id:'five-out-hand',series:'Dribble At',stage:4,title:'5 Out: Dribble-At Handoff',sub:'Post up top, dribbles at a guard',
   video:'https://www.youtube.com/shorts/5QCOJEqIkdk',start:FIVE,ball:'1',
   steps:[
    {cap:'Everyone on the perimeter. 1 passes to 5 up top.',a:[P(1,5)]},
@@ -285,7 +285,7 @@ const PLAYS=[
    {cap:'2 attacks the gap. 5 rolls to the rim. 1 fills the top.',a:[D(2,[5,13]),C(5,[0,8],[5,18]),C(1,[-2,29])]}
   ],end:'5 Out = the post becomes a passer up top.'},
 
- {id:'five-out-backcut',series:'5 Out',stage:4,title:'5 Out: Dribble-At Backcut',sub:'Defender jumps it? Go backdoor',
+ {id:'five-out-backcut',series:'Dribble At',stage:4,title:'5 Out: Dribble-At Backcut',sub:'Defender jumps it? Go backdoor',
   video:'https://www.youtube.com/shorts/5QCOJEqIkdk',start:FIVE,ball:'1',
   steps:[
    {cap:'1 passes to 5 up top.',a:[P(1,5)]},
@@ -509,7 +509,7 @@ const READS=[
    {t:'Come back to help 1',why:'1 has it on the dribble. Sprint wide so she can kick it ahead to you.'}],
   show:[{a:[C(2,[21.5,50],[20,63]),C(3,[-21.5,47],[-20,63]),C(5,[0,54],[2,72])]},{a:[C(2,SP.rw,[22,32]),C(3,[-20.5,19.5],[-22.5,32])]}]},
 
- {id:'r-5out-jump',series:'5 Out',you:'2',ball:'5',
+ {id:'r-5out-jump',series:'Dribble At',you:'2',ball:'5',
   pos:with_(FIVE,{5:[6,27],x5:[5,24.5],x1:[-12,22],x2:[12,26.5],x3:[-17,9],x4:[17,9]}),
   ctx:[D(5,[9,26.5])],
   sit:'5 Out. 5 is dribbling at you from the top.',
@@ -548,7 +548,7 @@ const WHERE=[
   q:'1 just backcut out of the left slot. You\'re 2. Where do you go?',
   ans:SP.ls,tol:5,why:'Fill the empty spot. 3 needs an outlet in the slot.',
   show:[{a:[C(2,SP.ls,[0,29])]}]},
- {id:'w-5out-roll',series:'5 Out',you:'5',ball:'2',pos:with_(FIVE,{5:[8,26.5],2:[11,24]}),ctx:[H(5,2)],
+ {id:'w-5out-roll',series:'Dribble At',you:'5',ball:'2',pos:with_(FIVE,{5:[8,26.5],2:[11,24]}),ctx:[H(5,2)],
   q:'5 Out. You (5) just handed off to 2. Where do you go?',
   ans:[0,8],tol:6,why:'After the handoff, roll to the rim (or pop if the lane is crowded).',
   show:[{a:[C(5,[0,8],[5,18])]}]}
@@ -1897,6 +1897,202 @@ WHERE.push(
   show:[{a:[C(5,PT_MID,[-2,25])]}]}
 );
 
+/* ===== MOTION: 5 OUT (built 11/28 from Coach's scenario answers) ===== */
+const FIVE_RULES=[
+  ['What 5 Out looks like.','Two wings, up high. Two corners. The post in the middle of the floor, above the free-throw line. We usually get here from the back screen in Point.'],
+  ['Post with the ball: be aggressive.','Look to shoot or drive first. If she attacks, everyone stays spaced.'],
+  ['Post dribbles to a side = split.','One dribble toward a side starts the split on that side: the wing goes straight at the corner player’s defender, and they run the split read (Fill, Curl, Basket or Slip). The other side holds.'],
+  ['Every split: one cutter, one filler.','The basket cutter fills the corner. The other player fills the wing. The post keeps the ball and hits whoever is open.'],
+  ['Wing is overplayed? Slip it.','The post dribbles to her side, and the wing Slips the split to the rim. The corner fills up to the wing.'],
+  ['Post: dribble before you pass.','Always take at least one dribble first. Do not swing it fast unless the wing has a wide-open shot.'],
+  ['Post is denied: backcut.','Backcut to the rim. Not open? Come back high and get it.'],
+  ['Go away from your pass.','Wing passes to the corner: cut through to the far corner. The post flashes to the ball-side elbow, and the other two fill up. Now we are in Point. Wing skips it to the other wing: interchange with your corner.'],
+  ['Drives: make room.','On a middle drive, the post steps out and finds space on the perimeter. Your defender helps on the drive? Stay wide, ready to shoot.'],
+  ['Wing is pressured, nobody open.','The post backcuts and comes back high. Still nothing? Hit the corner and cut through, and we are in Point.'],
+  ['Leaving 5 Out.','Nobody calls it. Our usual next shape is Point. Going back to Low is rare.']
+];
+const FO={5:[0,24],3:[-18,22],4:[18,22],2:[-21.5,3],1:[21.5,3]};
+const FD_TOP={x5:[0,21],x3:[-15,20.5],x4:[15,20.5],x2:[-16.5,5.5],x1:[16.5,5.5]};
+const FD_RW={x4:[15.5,20],x1:[18,5.5],x5:[1.5,21.2],x3:[-9,14],x2:[-12,6]};
+const FO_ELBOW=[8.5,19];
+
+PLAYS.push(
+ {id:'fo-split',series:'5 Out',stage:1,title:'Post Dribbles to a Side: Split',sub:'Wing and corner split on that side',
+  start:with_(FO,FD_TOP),ball:'5',
+  steps:[
+   {cap:'5 has it up top. She looks to shoot or drive first. No shot, so she takes one dribble to the right.',a:[D(5,[5,24]),C('x5',[4,21.4])]},
+   {cap:'That dribble starts the split on the right side. 4 goes straight at X1, the corner player’s defender. The left side holds.',a:[S(4,[17,8.5]),C('x4',[15.5,11])]},
+   {cap:'X1 goes underneath the screen. That is a Fill.',a:[C('x1',[13.5,6],[15,4])]},
+   {cap:'FILL: 1 fills up to the wing. 4 rolls hard to the rim.',a:[C(1,[18,22],[23,12]),C(4,[3,8],[11,7]),C('x1',[15.5,20]),C('x4',[5,9.5])]},
+   {cap:'No pass? 4, the basket cutter, fills the corner.',a:[C(4,SP.rc,[12,3])]}
+  ],end:'Post dribbles to a side: that wing and corner split. Any of the four split reads works the same way.'},
+
+ {id:'fo-slip',series:'5 Out',stage:1,title:'Wing Is Overplayed: Slip',sub:'Post dribbles to her side, wing slips',
+  start:with_(FO,FD_TOP,{x3:[-16,23.5]}),ball:'5',
+  steps:[
+   {cap:'X3 is overplaying 3. 5 takes one dribble to that side.',a:[D(5,[-5,24]),C('x5',[-4,21.4])]},
+   {cap:'3 starts down at X2 for the split.',a:[C(3,[-16.5,13]),C('x3',[-14,15])]},
+   {cap:'SLIP: before the screen is set, 3 slips to the rim. 2 fills up to the wing.',a:[C(3,[-3,8],[-10,9]),C(2,[-18,22],[-23,12])]},
+   {cap:'5 hits 3 on the slip.',a:[P(5,3)]}
+  ],end:'Wing overplayed in 5 Out: the post dribbles to her, and she Slips the split.'},
+
+ {id:'fo-postdeny',series:'5 Out',stage:1,title:'Post Is Denied',sub:'Backcut, then come back high',
+  start:with_(FO,FD_RW,{x5:[4,23.5]}),ball:'4',
+  steps:[
+   {cap:'4 has it on the wing. X5 is denying 5 up top. 5 backcuts to the rim.',a:[C(5,[1,9],[-2,17]),C('x5',[2.5,10.5])]},
+   {cap:'Not open? 5 comes back high to get the ball.',a:[C(5,FO[5],[-4,16]),C('x5',[1.5,21.2])]}
+  ],end:'Post denied: backcut. Not open? Come back high.'},
+
+ {id:'fo-corner',series:'5 Out',stage:1,title:'Wing to Corner: Cut Through',sub:'Go away from your pass, into Point',
+  start:with_(FO,FD_RW),ball:'4',
+  steps:[
+   {cap:'4 passes down to 1 in the corner.',a:[P(4,1),C('x1',[19,4.5]),C('x4',[13,15]),C('x5',[4,17])]},
+   {cap:'Go away from your pass: 4 cuts through to the rim.',a:[C(4,[1,8],[11,13])]},
+   {cap:'4 keeps going to the far corner. 2 fills up to the wing, and 3 fills to the Point. 5 flashes to the right elbow.',a:[C(4,SP.lc,[-12,3]),C(2,[-18,22],[-23,12]),C(3,SP.top,[-11,27]),C(5,FO_ELBOW,[5,22])]}
+  ],end:'Now we are in Point: 5 at her elbow, 3 at the Point, 1 with the ball on the post side, 2 on the far wing, 4 in the far corner.'},
+
+ {id:'fo-skip',series:'5 Out',stage:1,title:'Skip to the Other Wing',sub:'Interchange with your corner',
+  start:with_(FO,FD_RW),ball:'4',
+  steps:[
+   {cap:'4 skips it to 3 on the other wing.',a:[P(4,3),C('x3',[-15.5,20]),C('x5',[-1.5,21.2]),C('x4',[9,14]),C('x2',[-18,5.5]),C('x1',[12,6])]},
+   {cap:'Go away from your pass: 4 interchanges with 1. 4 goes down on the inside, and 1 comes up on the outside.',a:[C(4,SP.rc,[15,11]),C(1,[18,22],[23.5,12])]}
+  ],end:'Skip to the other wing: interchange with your corner, like the interchange in Low.'},
+
+ {id:'fo-drive',series:'5 Out',stage:1,title:'Wing Drives Middle',sub:'Post makes room, help means kick it out',
+  start:with_(FO,FD_RW),ball:'4',
+  steps:[
+   {cap:'4 drives middle.',a:[D(4,[9,15]),C('x4',[10.5,17])]},
+   {cap:'5 steps out and finds space on the perimeter. X3 helps on the drive.',a:[C(5,[-9,26],[-5,26]),C('x3',[-4,13])]},
+   {cap:'3 stayed wide. 4 kicks it to her for the shot.',a:[P(4,3)]}
+  ],end:'On a drive, the post makes room. Your defender helps? Stay wide, ready to shoot.'}
+);
+
+READS.push(
+ {id:'fq-postaggr',series:'5 Out',you:'5',ball:'5',pos:with_(FO,FD_TOP,{x5:[0,18.5]}),
+  sit:'5 Out. You have it up top. X5 is sagging off you.',
+  q:'What do you look to do first?',
+  choices:[
+   {t:'Shoot or drive',ok:true,why:'Be aggressive first. If you attack, everyone stays spaced.'},
+   {t:'Pass to a wing',why:'Be aggressive first: shoot or drive.'},
+   {t:'Hold it and wait',why:'Be aggressive: shoot or drive.'},
+   {t:'Dribble to a side',why:'That starts a split. Look to score first.'}],
+  show:[]},
+ {id:'fq-dribtoward',series:'5 Out',you:'4',ball:'5',pos:with_(FO,FD_TOP,{5:[5,24],x5:[4,21.4]}),ctx:[D(5,[5,24])],
+  sit:'5 Out. 5 just took one dribble toward your side.',
+  q:'What do you do?',
+  choices:[
+   {t:'Split with 1',ok:true,why:'Her dribble starts the split on your side. Go straight at X1, the corner player’s defender.'},
+   {t:'Hold my spot',why:'She dribbled toward you. That starts the split: go at X1.'},
+   {t:'Cut to the rim',why:'Go at X1 and split with 1.'},
+   {t:'Come get a handoff',why:'Go at X1 and split with 1.'}],
+  show:[{a:[S(4,[17,8.5])]}]},
+ {id:'fq-dribaway',series:'5 Out',you:'4',ball:'5',pos:with_(FO,FD_TOP,{5:[-5,24],x5:[-4,21.4]}),ctx:[D(5,[-5,24])],
+  sit:'5 Out. 5 just took one dribble to the other side, away from you.',
+  q:'What do you do?',
+  choices:[
+   {t:'Hold my spot',ok:true,why:'The split happens on her side. You hold your spot.'},
+   {t:'Split with 1',why:'Only when she dribbles toward you. Hold your spot.'},
+   {t:'Cut to the rim',why:'Hold your spot. The other side is splitting.'},
+   {t:'Follow the ball',why:'Hold your spot and stay spaced.'}],
+  show:[]},
+ {id:'fq-corner',series:'5 Out',you:'1',ball:'5',pos:with_(FO,FD_TOP,{5:[5,24],x5:[4,21.4],4:[17,8.5],x4:[15.5,11],x1:[13.5,6]}),
+  sit:'5 dribbled your way, and 4 came down at X1. X1 went underneath the screen.',
+  q:'What is the read?',
+  choices:[
+   {t:'Fill',ok:true,why:'X1 went underneath: Fill. You fill up to the wing, and 4 rolls to the rim.'},
+   {t:'Curl',why:'Curl is when your defender goes over the top.'},
+   {t:'Basket',why:'Basket is when your defender overplays toward the screen.'},
+   {t:'Slip',why:'Slip is when a defender jumps out early.'}],
+  show:[{a:[C(1,[18,22],[23,12]),C(4,[3,8],[11,7])]}]},
+ {id:'fq-slip',series:'5 Out',you:'3',ball:'5',pos:with_(FO,FD_TOP,{x3:[-16,23.5],5:[-5,24],x5:[-4,21.4]}),ctx:[D(5,[-5,24])],
+  sit:'5 Out. X3 is overplaying you, and 5 dribbled to your side.',
+  q:'What do you do?',
+  choices:[
+   {t:'Slip to the rim',ok:true,why:'Overplayed? Start down at X2, then slip to the rim before the screen. 2 fills up to the wing.'},
+   {t:'Set the screen',why:'She is overplaying you. Slip it to the rim.'},
+   {t:'Hold my spot',why:'5 dribbled to you. Slip it to the rim.'},
+   {t:'Come toward the ball',why:'She is overplaying you. Slip it to the rim.'}],
+  show:[{a:[C(3,[-3,8],[-10,9]),C(2,[-18,22],[-23,12])]}]},
+ {id:'fq-dribfirst',series:'5 Out',you:'5',ball:'5',pos:with_(FO,FD_TOP),
+  sit:'5 Out. You have it up top, and you want to get it to a wing.',
+  q:'What do you do?',
+  choices:[
+   {t:'Dribble, then pass',ok:true,why:'Always take at least one dribble first. Swing it fast only if the wing has a wide-open shot.'},
+   {t:'Pass it right away',why:'Take at least one dribble first.'},
+   {t:'Skip it to a corner',why:'Take at least one dribble first, then hit the wing.'},
+   {t:'Hold it and wait',why:'Take at least one dribble, then pass.'}],
+  show:[]},
+ {id:'fq-postdeny',series:'5 Out',you:'5',ball:'4',pos:with_(FO,FD_RW,{x5:[4,23.5]}),
+  sit:'5 Out. 4 has it on the wing. X5 is denying you up top.',
+  q:'What do you do?',
+  choices:[
+   {t:'Backcut to the rim',ok:true,why:'Denied: backcut. Not open? Come back high and get it.'},
+   {t:'Come set a ball screen',why:'No ball screens yet. Backcut.'},
+   {t:'Hold my spot',why:'She is denying you. Backcut.'},
+   {t:'Post up on the block',why:'Backcut, then come back high.'}],
+  show:[{a:[C(5,[1,9],[-2,17])]},{a:[C(5,FO[5],[-4,16])]}]},
+ {id:'fq-cornerpass',series:'5 Out',you:'4',ball:'1',pos:with_(FO,FD_RW,{x1:[19,4.5],x4:[13,15],x5:[4,17]}),ctx:[P(4,1)],
+  sit:'5 Out. You passed down to 1 in the corner.',
+  q:'What do you do?',
+  choices:[
+   {t:'Cut through',ok:true,why:'Go away from your pass: cut through to the far corner. Now we are in Point.'},
+   {t:'Follow for a handoff',why:'Go away from your pass: cut through.'},
+   {t:'Hold my spot',why:'Go away from your pass: cut through.'},
+   {t:'Screen for 5',why:'Go away from your pass: cut through.'}],
+  show:[{a:[C(4,[1,8],[11,13])]},{a:[C(4,SP.lc,[-12,3]),C(2,[-18,22],[-23,12]),C(3,SP.top,[-11,27]),C(5,FO_ELBOW,[5,22])]}]},
+ {id:'fq-skip',series:'5 Out',you:'4',ball:'3',pos:with_(FO,FD_RW,{x3:[-15.5,20],x5:[-1.5,21.2],x4:[9,14],x2:[-18,5.5],x1:[12,6]}),ctx:[P(4,3)],
+  sit:'5 Out. You skipped it to 3 on the other wing.',
+  q:'What do you do?',
+  choices:[
+   {t:'Interchange with 1',ok:true,why:'Go away from your pass: interchange with your corner. You go down on the inside, and 1 comes up on the outside.'},
+   {t:'Cut to the rim',why:'Go away from your pass: interchange with 1.'},
+   {t:'Hold my spot',why:'Go away from your pass: interchange with 1.'},
+   {t:'Follow my pass',why:'Go away from your pass, not toward it.'}],
+  show:[{a:[C(4,SP.rc,[15,11]),C(1,[18,22],[23.5,12])]}]},
+ {id:'fq-drive',series:'5 Out',you:'5',ball:'4',pos:with_(FO,FD_RW,{4:[9,15],x4:[10.5,17]}),ctx:[D(4,[9,15])],
+  sit:'5 Out. 4 is driving middle, right at your spot.',
+  q:'What do you do?',
+  choices:[
+   {t:'Step out to open space',ok:true,why:'Make room: step out and find space on the perimeter.'},
+   {t:'Cut to the rim',why:'Make room for the drive. Step out to the perimeter.'},
+   {t:'Stay where I am',why:'She is driving at you. Step out and make room.'},
+   {t:'Screen her defender',why:'No ball screens yet. Step out and make room.'}],
+  show:[{a:[C(5,[-9,26],[-5,26])]}]},
+ {id:'fq-help',series:'5 Out',you:'3',ball:'4',pos:with_(FO,FD_RW,{4:[9,15],x4:[10.5,17],5:[-9,26],x3:[-4,13]}),
+  sit:'4 drove middle, and X3 left you to help on the drive.',
+  q:'What do you do?',
+  choices:[
+   {t:'Stay wide',ok:true,why:'Stay wide, ready to shoot. She will kick it to you.'},
+   {t:'Cut to the rim',why:'Stay wide, ready for the kick-out.'},
+   {t:'Come toward the ball',why:'Stay wide, ready to shoot.'},
+   {t:'Drift to the corner',why:'2 is in the corner. Stay wide on the wing, ready to shoot.'}],
+  show:[{a:[P(4,3)]}]},
+ {id:'fq-next',series:'5 Out',you:'',ball:'5',pos:with_(FO,FD_TOP),
+  sit:'We are in 5 Out.',
+  q:'What is our usual next shape?',
+  choices:[
+   {t:'Point',ok:true,why:'Nobody calls it. Our usual next shape is Point. Going back to Low is rare.'},
+   {t:'Low',why:'Low is rare for us. Our usual next shape is Point.'},
+   {t:'Stay in 5 Out',why:'We move. Our usual next shape is Point.'},
+   {t:'Wait for a call',why:'Nobody calls it. Our usual next shape is Point.'}],
+  show:[]}
+);
+
+WHERE.push(
+ {id:'fw-post',series:'5 Out',you:'5',ball:'4',pos:with_(FO,FD_RW,{5:SP.lb,x5:[-5,5.5]}),
+  q:'We are in 5 Out. Where is your spot?',
+  ans:FO[5],tol:5,why:'The middle of the floor, above the free-throw line.',
+  show:[{a:[C(5,FO[5],[-4,16])]}]},
+ {id:'fw-cutthrough',series:'5 Out',you:'4',ball:'1',pos:with_(FO,FD_RW,{x1:[19,4.5],x4:[13,15],x5:[4,17]}),ctx:[P(4,1)],
+  q:'5 Out. You passed down to the corner. Where do you end up?',
+  ans:SP.lc,tol:5,why:'Go away from your pass: cut through to the far corner.',
+  show:[{a:[C(4,[1,8],[11,13])]},{a:[C(4,SP.lc,[-12,3]),C(2,[-18,22],[-23,12])]}]},
+ {id:'fw-flash',series:'5 Out',you:'5',ball:'1',pos:with_(FO,FD_RW,{4:[1,8],x1:[19,4.5],x4:[13,15],x5:[4,17]}),
+  q:'5 Out. 4 passed to the corner and is cutting through. Where do you go?',
+  ans:FO_ELBOW,tol:3.5,why:'Flash to the ball-side elbow. Now we are in Point.',
+  show:[{a:[C(5,FO_ELBOW,[5,22])]}]}
+);
+
 /* Sections under review show only on the local preview (localhost), never on the live site. */
 const PREVIEW=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const CATS=[
@@ -1904,7 +2100,7 @@ const CATS=[
     {id:'trans',title:'Transition',sub:'Same break against man or zone',groups:[
       {id:'transition',title:'Transition',sub:'Primary break first, then rim runner, wings and slots',series:['Transition']}]},
     {id:'man',title:'Man Offenses',sub:'Motion and sets vs. man-to-man',groups:[
-      {id:'motion',title:'Motion',sub:'Our motion offense: Splits, Low and Point (5 Out coming)',series:['Splits','Low','Point']}  /* order: Splits, Low, Point, 5 Out */]},  /* Motion is built but hidden until Coach reworks it: add back {id:'motion',title:'Motion',sub:'Our motion offense: Low, Point and 5 Out',series:['Rules','Low','Point','5 Out']} */
+      {id:'motion',title:'Motion',sub:'Our motion offense: Splits, Low, Point and 5 Out',series:['Splits','Low','Point','5 Out']}]},  /* Motion is built but hidden until Coach reworks it: add back {id:'motion',title:'Motion',sub:'Our motion offense: Low, Point and 5 Out',series:['Rules','Low','Point','5 Out']} */
     {id:'zone',title:'Zone Offenses',sub:'Attacking a 2-3, 1-3-1 and other zones',groups:[]}]},
   {id:'defense',title:'Defense',sub:'Man and Zone Defenses, Presses',sections:[
     {id:'mand',title:'Man Defenses',sub:'Half court and full court man-to-man',groups:[]},  /* Built but hidden until Coach finalizes the defenses. To restore, put these back in groups: {id:'manrules',title:'Rules',sub:'The rules for all our man defenses',series:['Man Rules']}, {id:'ballscreens',title:'Ball Screen Coverages',sub:'Switch or Fire, and where our help goes',series:['Ball Screens']}, {id:'postd',title:'Post Defense',sub:'Front from the baseline side. Caught behind? Make her go middle',series:['Post D']}, {id:'m5',title:'5',sub:'All five pick up at half court',series:['5']}, {id:'m6',title:'6',sub:'5+1: one is up turning',series:['6']}, {id:'m7',title:'7',sub:'5+2: two are up turning',series:['7']}, {id:'m8',title:'8',sub:'5+3: three are up turning',series:['8']}, {id:'m9',title:'9',sub:'5+4: four are up turning',series:['9']}, {id:'m10',title:'10',sub:'5+5: all five are up turning',series:['10']} */
@@ -1913,10 +2109,10 @@ const CATS=[
   {id:'blob',title:'BLOBs',sub:'Baseline Out-of-Bounds Plays',groups:[]}  /* BLOB 3 is final (Coach) but hidden until more BLOBs are ready: {id:'b3',title:'BLOB 3',sub:'Three across: screen the middle, 4 cuts to the ball',series:['BLOB 3']} */,
   {id:'slob',title:'SLOBs',sub:'Sideline Out-of-Bounds Plays',groups:[]}  /* Kansas + Kansas 2 are built but hidden until Coach finishes reviewing them: add back {id:'kansas',title:'Kansas',series:['Kansas','Kansas 2']} */
 ];
-const SERIES_SUB={Transition:'Primary break first, then rim runner, wings and slots',Rules:'The rules every play is built on, and reading the floor',Low:'Two slots, two wings, post on the block',Splits:'Post touch: Fill, Curl, Basket or Slip',Point:'Post at her elbow: Split Away and the back screen','5 Out':'Everyone out, post passes up top','Man Rules':'The rules for all our man defenses','Ball Screens':'Switch or Fire, and where our help goes','Post D':'Front from the baseline side. Caught behind? Make her go middle','Kansas':'Get it to the corner, then the lob','BLOB 3':'Three across: screen the middle, 4 cuts to the ball','Kansas 2':'Looks like Kansas, then a back screen and lob','5':'All five pick up at half court','6':'5+1: one is up turning','7':'5+2: two are up turning','8':'5+3: three are up turning','9':'5+4: four are up turning','10':'5+5: all five are up turning'};
+const SERIES_SUB={Transition:'Primary break first, then rim runner, wings and slots',Rules:'The rules every play is built on, and reading the floor',Low:'Two slots, two wings, post on the block',Splits:'Post touch: Fill, Curl, Basket or Slip',Point:'Post at her elbow: Split Away and the back screen','5 Out':'Post up top: dribble to a side to split','Man Rules':'The rules for all our man defenses','Ball Screens':'Switch or Fire, and where our help goes','Post D':'Front from the baseline side. Caught behind? Make her go middle','Kansas':'Get it to the corner, then the lob','BLOB 3':'Three across: screen the middle, 4 cuts to the ball','Kansas 2':'Looks like Kansas, then a back screen and lob','5':'All five pick up at half court','6':'5+1: one is up turning','7':'5+2: two are up turning','8':'5+3: three are up turning','9':'5+4: four are up turning','10':'5+5: all five are up turning'};
 const SERIES_TITLE={'Man Rules':'Man Defense Rules','Ball Screens':'Ball Screen Coverages','Post D':'Post Defense'};
 const stitle=x=>SERIES_TITLE[x]||x;
-const SERIES_RULES=Object.assign({Transition:TRANS_RULES,Rules:RULES,Low:LOW_RULES,Splits:SPLIT_RULES,Point:POINT_RULES,'Man Rules':HCM_RULES,'Ball Screens':BS_RULES,'Post D':PD_RULES},NUM_RULES,KAN_RULES,BLOB_RULES);
+const SERIES_RULES=Object.assign({Transition:TRANS_RULES,Rules:RULES,Low:LOW_RULES,Splits:SPLIT_RULES,Point:POINT_RULES,'5 Out':FIVE_RULES,'Man Rules':HCM_RULES,'Ball Screens':BS_RULES,'Post D':PD_RULES},NUM_RULES,KAN_RULES,BLOB_RULES);
 /* Only series listed in CATS are live: hidden ones stay out of plays, quizzes and the Daily 5. */
 const LIVE=new Set();CATS.forEach(c=>(c.sections?[].concat(...c.sections.map(x=>x.groups)):c.groups).forEach(g=>g.series.forEach(x=>LIVE.add(x))));
 for(let i=PLAYS.length-1;i>=0;i--)if(!LIVE.has(PLAYS[i].series))PLAYS.splice(i,1);
