@@ -956,104 +956,110 @@ WHERE.push(
 );
 
 
-/* ===== SLOBs: Kansas and Kansas 2 (from Coach's 2021-22 / 2020-21 sheets). 4 inbounds from the right sideline. ===== */
-const KAN={1:[6.7,32],2:[21.5,32],3:[7.6,7],4:[26.8,41],5:[21.5,7]};
+/* ===== SLOBs: Kansas and Kansas 2. 4 inbounds from the right sideline. Middle-of-the-floor spacing (Coach 11/29). ===== */
+const KAN={1:[-7.2,34],2:[7.2,34],3:[-7.2,7],5:[7.2,7],4:[26.8,41],x1:[-6,31.8],x2:[6,31.8],x3:[-5.4,5.8],x5:[5.4,5.8],x4:[24,42.4]};
 const KAN_RULES={
   'Kansas':[
-    ['2 and 5 screen away from the ball.','3 comes off 5 to the corner. 1 comes off 2 toward the ball.'],
-    ['Get the ball to the corner right away.','If the corner is not open, 1 or 2 has to get open.'],
+    ['Middle spacing.','5 on the playside block and 3 on the backside block, both just outside the lane. 2 and 1 up top in the middle of the floor, 2 on the playside.'],
+    ['5 and 2 screen right where they are.','2\u2019s screen is angled slightly toward the backcourt.'],
+    ['3 goes first.','3 comes off 5 to the corner first, since that is the longer pass. 1 hesitates a second, then comes off 2 to the backcourt. 2 does not move until 1 has run off her screen.'],
+    ['Get the ball to the corner right away.','If the corner is not open: 1 has the whole backcourt, 2 turns after her screen and steps toward the ball, and 3 has the sideline.'],
     ['Corner catch: 5 seals and looks for the lob.','3 throws the lob. The whole left half of the court is open, so miss long.'],
     ['Nothing there?','Just get the ball in and get into our offense.']],
   'Kansas 2':[
-    ['Make it look like Kansas.','2 and 5 screen away from the ball, just like Kansas.'],
-    ['Then 5 back screens for 2.','After her first screen, 5 sets a back screen for 2. 2 cuts to the rim for the lob.'],
+    ['Make it look like Kansas.','Same start as Kansas: 5 and 2 screen where they are, 3 goes to the corner first, and 1 goes straight at 2, then hard to the backcourt.'],
+    ['5 goes immediately.','Right after her screen for 3, 5 goes straight up the lane and back screens for 2. No waiting, or we get a 5-second call. 2 cuts to the rim for the lob.'],
     ['Lob: miss deep.','The whole left side of the court should be open.'],
     ['No lob? 1 must get open.','She can use the entire backcourt.']]
 };
 PLAYS.push(
  {id:'slob-kansas',series:'Kansas',title:'Kansas',sub:'Get it to the corner, then the lob',view:'slob',start:KAN,ball:'4',
   steps:[
-   {cap:'2 and 5 screen away from the ball: 5 screens for 3, 2 screens for 1.',a:[S(5,[9.8,7]),S(2,[9,32])]},
-   {cap:'3 comes off the screen to the corner. 1 comes off her screen toward the ball.',a:[C(3,[22,9.5],[13,2]),C(1,[22,38],[11,37.5])]},
-   {cap:'Goal: get the ball to the corner right away.',a:[P(4,3)]},
-   {cap:'Corner catch: 5 seals her man on the block and looks for the lob. 2 cuts to the basket.',a:[C(5,[3.6,8.6]),C(2,[-6,13],[2,24])]},
-   {cap:'3 throws the lob. The whole left half of the court is open, so miss long.',a:[C(5,[-3,4.5]),P(3,5)]}
-  ],end:'If the corner is not open, 1 or 2 has to get open. If the lob is not there, just get the ball in and get into our offense.'},
+   {cap:'Middle spacing, everyone outside the lane: 5 on the playside block, 3 on the backside block, 2 and 1 up top. 5 and 2 screen right where they are. 2\u2019s screen is angled slightly toward the backcourt.',a:[SF(5,[7.2,7],[-1,6]),SF(2,[7.2,34],[-1,29])]},
+   {cap:'3 goes first, since hers is the longer pass. She comes off 5\u2019s screen to the ball-side corner.',a:[C(3,[22,9.5],[4,1.4]),C('x3',[2.4,3.2])]},
+   {cap:'1 hesitates for a second, then takes a straight line right at 2.',a:[C(1,[4.2,36.6]),C('x1',[2.6,35])]},
+   {cap:'1 cuts hard off 2’s screen, straight to the backcourt.',a:[C(1,[12,53]),C('x1',[4.6,33.4])]},
+   {cap:'Once 1 has run off the screen, 2 turns and steps toward the ball, a little toward the hoop.',a:[C(2,[10.6,31.2]),C('x2',[9,29.2])]},
+   {cap:'Goal: get the ball to the corner right away. If the corner is not open: 1 has the whole backcourt, 2 stepping toward the ball, and 3 the sideline.',a:[P(4,3),C('x3',[18.6,8.4]),C('x1',[11,49.6])]},
+   {cap:'Corner catch: 5 seals her defender on the block and looks for the lob.',a:[C(5,[3.6,6.2]),C('x5',[6.4,7.4])]},
+   {cap:'3 throws the lob. The whole left half of the court is open, so miss long.',a:[C(5,[-2.8,4.6]),P(3,5)]}
+  ],end:'If the corner is not open: 1 has the whole backcourt, 2 steps toward the ball, and 3 has the sideline. If the lob is not there, just get the ball in and get into our offense.'},
 
  {id:'slob-kansas2',series:'Kansas 2',title:'Kansas 2',sub:'Looks like Kansas, then a back screen and lob',view:'slob',start:KAN,ball:'4',
   steps:[
-   {cap:'Make it look like Kansas: 2 and 5 screen away from the ball.',a:[S(5,[9.8,7]),S(2,[9,32])]},
-   {cap:'3 comes off the screen to the corner. 1 comes off her screen toward the ball.',a:[C(3,[22,9.5],[13,2]),C(1,[22,38],[11,37.5])]},
-   {cap:'Now 5 comes up and sets a back screen for 2.',a:[S(5,[8.4,28.6])]},
-   {cap:'2 cuts to the rim off the back screen. 1 releases to get open in the backcourt.',a:[C(2,[-2,8],[2,22]),C(1,[14,55],[23,48])]},
+   {cap:'Make it look like Kansas: middle spacing, everyone outside the lane. 5 and 2 screen right where they are, 2\u2019s screen angled slightly toward the backcourt.',a:[SF(5,[7.2,7],[-1,6]),SF(2,[7.2,34],[-1,29])]},
+   {cap:'3 goes first, coming off 5\u2019s screen to the ball-side corner.',a:[C(3,[22,9.5],[4,1.4]),C('x3',[2.4,3.2])]},
+   {cap:'Right after her screen for 3, 5 goes immediately up the lane and sets a back screen on X2. No waiting, or we get a 5-second call. At the same time, 1 hesitates for a second, then takes a straight line right at 2.',a:[SF(5,[5.8,29.6],[6,31.8]),C('x5',[5.6,25]),C(1,[4.2,36.6]),C('x1',[2.6,35]),C('x3',[18.6,8.4])]},
+   {cap:'1 cuts hard off 2\u2019s screen, straight to the backcourt.',a:[C(1,[12,53]),C('x1',[11,49.6])]},
+   {cap:'2 cuts to the rim off the back screen.',a:[C(2,[-2,8],[-2,28]),C('x2',[4.4,28])]},
    {cap:'4 throws the lob to 2. The whole left side should be open, so miss deep.',a:[C(2,[-3.5,4.5]),P(4,2)]}
   ],end:'If the lob is not there, 1 must get open. She can use the entire backcourt.'}
 );
 READS.push(
- {id:'slob-r-3',series:'Kansas',view:'slob',you:'3',ball:'4',pos:KAN,ctx:[S(5,[9.8,7])],
-  sit:'Kansas. You are 3 on the block. 5 is coming to screen for you.',
+ {id:'slob-r-3',series:'Kansas',view:'slob',you:'3',ball:'4',pos:KAN,ctx:[SF(5,[7.2,7],[-1,6])],
+  sit:'Kansas. You are 3 on the backside block. 5 is screening for you.',
   q:'What is your job?',
   choices:[
-   {t:'Come off the screen to the corner, ready to catch',ok:true,why:'Goal is to get the ball to the corner right away.'},
+   {t:'Off 5 to the corner',ok:true,why:'Come off 5\u2019s screen to the ball-side corner, ready to catch. Goal: get the ball to the corner right away.'},
    {t:'Post up on the block',why:'5 seals on the block later. You come off her screen to the corner.'},
-   {t:'Come up to the top for the ball',why:'1 comes toward the ball. You go to the corner.'},
+   {t:'Come up for the ball',why:'1 comes toward the ball. You go to the corner.'},
    {t:'Screen for 5',why:'5 screens for you. Use it and get to the corner.'}],
-  show:[{a:[C(3,[22,9.5],[13,2])]},{a:[P(4,3)]}]},
- {id:'slob-r-5',series:'Kansas',view:'slob',you:'5',ball:'3',pos:with_(KAN,{3:[22,9.5],5:[9.8,7],1:[22,38],2:[9,32]}),ctx:[P(4,3)],
+  show:[{a:[C(3,[22,9.5],[4,1.4])]},{a:[P(4,3)]}]},
+ {id:'slob-r-5',series:'Kansas',view:'slob',you:'5',ball:'3',pos:with_(KAN,{2:[10.6,31.2],x2:[9,29.2],3:[22,9.5],x3:[18.6,8.4],1:[12,53],x1:[11,49.6]}),
   sit:'Kansas. 3 just caught it in the corner. You are 5, right after your screen.',
   q:'What do you do?',
   choices:[
-   {t:'Seal my man on the block and look for the lob',ok:true,why:'Corner catch: 5 seals and looks for the lob.'},
+   {t:'Seal for the lob',ok:true,why:'Corner catch: seal your defender on the block and look for the lob.'},
    {t:'Pop out to the wing',why:'Seal inside. The lob is the look.'},
-   {t:'Go set another screen for 1',why:'That is Kansas 2. In Kansas, seal for the lob.'},
+   {t:'Back screen for 2',why:'That is Kansas 2. In Kansas, seal for the lob.'},
    {t:'Run back on defense',why:'Seal and look for the lob.'}],
-  show:[{a:[C(5,[3.6,8.6])]},{a:[C(5,[-3,4.5]),P(3,5)]}]},
- {id:'slob-r-lob',series:'Kansas',view:'slob',you:'3',ball:'3',pos:with_(KAN,{3:[22,9.5],5:[3.6,8.6],1:[22,38],2:[-6,13]}),
-  sit:'Kansas. You caught it in the corner and 5 has sealed for the lob.',
+  show:[{a:[C(5,[3.6,6.2])]},{a:[C(5,[-2.8,4.6]),P(3,5)]}]},
+ {id:'slob-r-lob',series:'Kansas',view:'slob',you:'3',ball:'3',pos:with_(KAN,{3:[22,9.5],x3:[18.6,8.4],1:[12,53],x1:[11,49.6],5:[3.6,6.2],x5:[6.4,7.4],2:[10.6,31.2],x2:[9,29.2]}),
+  sit:'Kansas. You caught it in the corner, and 5 has sealed for the lob.',
   q:'Where do you miss the lob?',
   choices:[
-   {t:'Long, toward the open left side',ok:true,why:'The whole left half of the court is open, so miss long.'},
-   {t:'Short, so she can come get it',why:'Short gets picked off. Miss long.'},
+   {t:'Long, to the open side',ok:true,why:'The whole left half of the court is open, so miss long.'},
+   {t:'Short, so she can get it',why:'Short gets picked off. Miss long.'},
    {t:'Right at her',why:'Throw it over the defender, and miss long.'},
-   {t:'Do not throw it; hold the ball',why:'If the lob is there, throw it, and miss long.'}],
-  show:[{a:[C(5,[-3,4.5]),P(3,5)]}]},
- {id:'slob-r-nothing',series:'Kansas',view:'slob',you:'4',ball:'4',pos:with_(KAN,{3:[22,9.5],5:[9.8,7],1:[22,38],2:[9,32]}),
-  sit:'Kansas. The corner pass is not there and neither is the lob.',
+   {t:'Hold the ball',why:'If the lob is there, throw it, and miss long.'}],
+  show:[{a:[C(5,[-2.8,4.6]),P(3,5)]}]},
+ {id:'slob-r-nothing',series:'Kansas',view:'slob',you:'4',ball:'4',pos:with_(KAN,{2:[10.6,31.2],x2:[9,29.2],3:[22,9.5],x3:[2.4,3.2],1:[12,53],x1:[11,49.6]}),
+  sit:'Kansas. The corner pass is not there, and neither is the lob.',
   q:'What now?',
   choices:[
-   {t:'Just get the ball in and get into our offense',ok:true,why:'Nothing there? Get it in and get into our offense. 1 or 2 has to get open.'},
-   {t:'Force it into the corner anyway',why:'Do not force it. Get it in safely and run our offense.'},
-   {t:'Call timeout',why:'Get it in. 1 or 2 has to get open for you.'},
-   {t:'Throw the lob anyway',why:'Only if it is there. Get it in and get into offense.'}],
+   {t:'Get it in, run our offense',ok:true,why:'Nothing there? Get it in and get into our offense. 1 has the backcourt, 2 steps toward the ball, and 3 has the sideline.'},
+   {t:'Force it to the corner',why:'Do not force it. Get it in safely and run our offense.'},
+   {t:'Call timeout',why:'Get it in. 1 has the backcourt, 2 steps toward the ball, and 3 has the sideline.'},
+   {t:'Throw the lob anyway',why:'Only if it is there. Get it in and get into our offense.'}],
   show:[]},
- {id:'slob-r-k2-5',series:'Kansas 2',view:'slob',you:'5',ball:'4',pos:with_(KAN,{3:[22,9.5],5:[9.8,7],1:[22,38],2:[9,32]}),
-  sit:'Kansas 2. You just screened for 3 and she went to the corner.',
+ {id:'slob-r-k2-5',series:'Kansas 2',view:'slob',you:'5',ball:'4',pos:with_(KAN,{3:[22,9.5],x3:[2.4,3.2],1:[12,53],x1:[4.6,33.4]}),
+  sit:'Kansas 2. You just screened for 3, and she went to the corner.',
   q:'What do you do next?',
   choices:[
-   {t:'Go set a back screen for 2',ok:true,why:'Kansas 2: after your first screen, back screen for 2 so she can cut for the lob.'},
-   {t:'Seal on the block for the lob',why:'That is Kansas. In Kansas 2, you back screen for 2.'},
+   {t:'Back screen for 2',ok:true,why:'Kansas 2: go immediately after your screen for 3. Come up and back screen for 2 so she can cut for the lob. No waiting, or it is a 5-second call.'},
+   {t:'Seal for the lob',why:'That is Kansas. In Kansas 2, you back screen for 2.'},
    {t:'Pop to the corner',why:'3 is in the corner. Back screen for 2.'},
-   {t:'Come get the inbound pass',why:'Back screen for 2.'}],
-  show:[{a:[S(5,[8.4,28.6])]},{a:[C(2,[-2,8],[2,22])]},{a:[C(2,[-3.5,4.5]),P(4,2)]}]},
- {id:'slob-r-k2-1',series:'Kansas 2',view:'slob',you:'1',ball:'4',pos:with_(KAN,{3:[22,9.5],5:[8.4,28.6],1:[22,38],2:[-2,8]}),
+   {t:'Come get the pass',why:'Back screen for 2.'}],
+  show:[{a:[SF(5,[5.8,29.6],[6,31.8])]},{a:[C(2,[-2,8],[-2,28])]},{a:[C(2,[-3.5,4.5]),P(4,2)]}]},
+ {id:'slob-r-k2-1',series:'Kansas 2',view:'slob',you:'1',ball:'4',pos:with_(KAN,{3:[22,9.5],x3:[18.6,8.4],1:[12,53],x1:[11,49.6],5:[5.8,29.6],x5:[5.6,25],2:[-2,8],x2:[4.4,28]}),
   sit:'Kansas 2. The lob is not there.',
   q:'You are 1. What do you do?',
   choices:[
-   {t:'Get open for the inbound. I can use the entire backcourt',ok:true,why:'No lob? 1 must get open, and she can use the whole backcourt.'},
-   {t:'Stay where I am and wait',why:'1 must get open. Use the entire backcourt.'},
+   {t:'Get open, use the backcourt',ok:true,why:'No lob? 1 must get open, and she can use the whole backcourt.'},
+   {t:'Stay where I am',why:'1 must get open. Use the entire backcourt.'},
    {t:'Cut to the rim too',why:'2 is at the rim. You get open for the safe pass, even in the backcourt.'},
    {t:'Screen for 3',why:'1 must get open for the inbound.'}],
-  show:[{a:[C(1,[14,55],[23,48])]},{a:[P(4,1)]}]}
+  show:[{a:[P(4,1)]}]}
 );
 WHERE.push(
- {id:'slob-w-3',series:'Kansas',view:'slob',you:'3',ball:'4',pos:with_(KAN,{5:[9.8,7]}),ctx:[S(5,[9.8,7])],
-  q:'Kansas. 5 screened for you. Where do you go?',
-  ans:[22,9.5],tol:5,why:'Off the screen to the corner. Goal: get the ball to the corner right away.',
-  show:[{a:[C(3,[22,9.5],[13,2])]},{a:[P(4,3)]}]},
- {id:'slob-w-k2-5',series:'Kansas 2',view:'slob',you:'5',ball:'4',pos:with_(KAN,{3:[22,9.5],5:[9.8,7],1:[22,38],2:[9,32]}),
-  q:'Kansas 2. You just screened for 3. Where do you go to set the back screen for 2?',
-  ans:[8.4,28.6],tol:4.5,why:'Up the lane line to back screen for 2, so she can cut to the rim for the lob.',
-  show:[{a:[S(5,[8.4,28.6])]},{a:[C(2,[-2,8],[2,22])]}]}
+ {id:'slob-w-3',series:'Kansas',view:'slob',you:'3',ball:'4',pos:KAN,ctx:[SF(5,[7.2,7],[-1,6])],
+  q:'Kansas. 5 is screening for you. Where do you go?',
+  ans:[22,9.5],tol:5,why:'Off the screen to the ball-side corner. Goal: get the ball to the corner right away.',
+  show:[{a:[C(3,[22,9.5],[4,1.4])]},{a:[P(4,3)]}]},
+ {id:'slob-w-k2-5',series:'Kansas 2',view:'slob',you:'5',ball:'4',pos:with_(KAN,{3:[22,9.5],x3:[2.4,3.2],1:[12,53],x1:[4.6,33.4]}),
+  q:'Kansas 2. You just screened for 3. Where do you go, right away, to set the back screen for 2?',
+  ans:[5.8,29.6],tol:4.5,why:'Up the lane to back screen for 2, so she can cut to the rim for the lob.',
+  show:[{a:[SF(5,[5.8,29.6],[6,31.8])]},{a:[C(2,[-2,8],[-2,28])]}]}
 );
 
 /* =====================================================================
@@ -2886,7 +2892,7 @@ const CATS=[
     {id:'zoned',title:'Zone Defenses',sub:'2-3, 1-3-1 and our jumps',groups:[]},
     {id:'press',title:'Presses',sub:'Full-court traps',groups:[]}]},
   {id:'blob',title:'BLOBs',sub:'Baseline Out-of-Bounds Plays',groups:[{id:'b1',title:'BLOB 1',sub:'Zone: like BLOB 2, 1 in the playside corner',series:['BLOB 1']},{id:'b2',title:'BLOB 2',sub:'Zone: three across the free throw line, 1 in the corner',series:['BLOB 2']},{id:'b3',title:'BLOB 3',sub:'Three across: screen the middle, 2 cuts to the ball',series:['BLOB 3']},{id:'b4',title:'BLOB 4',sub:'Like 3: catch it high, throw it back to 4',series:['BLOB 4']},{id:'b5',title:'BLOB 5',sub:'Box: double screen across, enter to the corner, post up',series:['BLOB 5']},{id:'b6',title:'BLOB 6',sub:'Box: 5 pops to the corner, 3 screens for 1',series:['BLOB 6']},{id:'b7',title:'BLOB 7',sub:'Like BLOB 5, then 5 screens for 3 and rolls',series:['BLOB 7']},{id:'b8',title:'BLOB 8',sub:'Box: 5 and 3 step together, double screen for 1',series:['BLOB 8']},{id:'b9',title:'BLOB 9',sub:'Box: 2 screens for 3, then 5 screens the screener',series:['BLOB 9']},{id:'b10',title:'BLOB 10',sub:'Box, 2 inbounds: swing it, stagger for 2',series:['BLOB 10']},{id:'b11',title:'BLOB 11',sub:'Looks like 10: 2 fakes left, comes back to the right corner',series:['BLOB 11']}]}  /* BLOB 3 is final (Coach) but hidden until more BLOBs are ready: {id:'b3',title:'BLOB 3',sub:'Three across: screen the middle, 2 cuts to the ball',series:['BLOB 3']} */,
-  {id:'slob',title:'SLOBs',sub:'Sideline Out-of-Bounds Plays',groups:[]}  /* Kansas + Kansas 2 are built but hidden until Coach finishes reviewing them: add back {id:'kansas',title:'Kansas',series:['Kansas','Kansas 2']} */
+  {id:'slob',title:'SLOBs',sub:'Sideline Out-of-Bounds Plays',groups:[{id:'kansas',title:'Kansas',sub:'Get it to the corner, then the lob',series:['Kansas']},{id:'kansas2',title:'Kansas 2',sub:'Looks like Kansas, then a back screen and lob',series:['Kansas 2']}]}  /* Kansas + Kansas 2 are built but hidden until Coach finishes reviewing them: add back {id:'kansas',title:'Kansas',series:['Kansas','Kansas 2']} */
 ];
 const SERIES_SUB={Transition:'Primary break first, then rim runner, wings and slots',Rules:'The rules every play is built on, and reading the floor',Low:'Two slots, two wings, post on the block',Splits:'Post touch: Fill, Curl, Basket or Slip',Point:'Post at her elbow: Split Away and the back screen','5 Out':'Post up top: dribble to a side to split','Man Rules':'The rules for all our man defenses','Ball Screens':'Switch or Fire, and where our help goes','Post D':'Front from the baseline side. Caught behind? Make her go middle','Kansas':'Get it to the corner, then the lob','BLOB 1':'Zone: like BLOB 2, 1 in the playside corner','BLOB 2':'Zone: three across the free throw line, 1 in the corner','BLOB 3':'Three across: screen the middle, 2 cuts to the ball','BLOB 4':'Like 3: catch it high, throw it back to 4','BLOB 5':'Box: double screen across, enter to the corner, post up','BLOB 6':'Box: 5 pops to the corner, 3 screens for 1','BLOB 7':'Like BLOB 5, then 5 screens for 3 and rolls','BLOB 10':'Box, 2 inbounds: swing it, stagger for 2','BLOB 11':'Looks like 10: 2 fakes left, comes back to the right corner','BLOB 8':'Box: 5 and 3 step together, double screen for 1','BLOB 9':'Box: 2 screens for 3, then 5 screens the screener','Kansas 2':'Looks like Kansas, then a back screen and lob','5':'All five pick up at half court','6':'5+1: one is up turning','7':'5+2: two are up turning','8':'5+3: three are up turning','9':'5+4: four are up turning','10':'5+5: all five are up turning'};
 const SERIES_TITLE={'Man Rules':'Man Defense Rules','Ball Screens':'Ball Screen Coverages','Post D':'Post Defense'};
