@@ -1132,6 +1132,7 @@ function arrowSvg(a,st,en,opt){
   }
   if(a.t==='look'){
     const A=st.pos[a.f],B=(en||st).pos[a.r];if(!A||!B)return '';
+    if(a.f===a.r){const bx=A[0]+(a.off||[1.9,-1.9])[0],by=A[1]+(a.off||[1.9,-1.9])[1];return `<g opacity="${op}"><circle cx="${f2(bx)}" cy="${f2(by)}" r="1.25" fill="#ffd25a" stroke="#0f3d28" stroke-width=".2"/><text x="${f2(bx)}" y="${f2(by+.08)}" text-anchor="middle" dominant-baseline="central" font-size="1.6" font-weight="800" fill="#0f3d28" font-family="system-ui,sans-serif">${a.n}</text></g>`;} /* the passer herself: badge only */
     const [p,q]=shorten(A,B,1.9,2.2),bx=B[0]+(a.off||[1.9,-1.9])[0],by=B[1]+(a.off||[1.9,-1.9])[1];
     return `<g opacity="${op}"><path d="M${f2(p[0])} ${f2(p[1])}L${f2(q[0])} ${f2(q[1])}" fill="none" stroke="#ffd25a" stroke-width=".3" stroke-linecap="round" stroke-dasharray="1 .7" marker-end="url(#ahg)"/>`+
       `<circle cx="${f2(bx)}" cy="${f2(by)}" r="1.25" fill="#ffd25a" stroke="#0f3d28" stroke-width=".2"/><text x="${f2(bx)}" y="${f2(by+.08)}" text-anchor="middle" dominant-baseline="central" font-size="1.6" font-weight="800" fill="#0f3d28" font-family="system-ui,sans-serif">${a.n}</text></g>`;
@@ -1303,6 +1304,19 @@ WHERE.push(
 const ZONE23={x4:[-9.5,6.8],x5:[0,6.2],x3:[9.5,6.8],x1:[-6.5,15.5],x2:[6.5,15.5]};
 const B3=Object.assign({4:[8.6,-2.4],2:[-5.6,5.4],3:[0,10],5:[5.6,5.4],1:[6,19]},ZONE23);
 const BLOB_RULES={
+  'BLOB 1':[
+    ['Three across the free throw line.','Against a 2-3. 5 on the ball-side elbow, 3 in the middle, 2 on the opposite elbow. 1 in the playside corner. 4 inbounds.'],
+    ['Same entries as BLOB 2.','5 pops out to the ball-side wing and catches it. 3 pops high to the point, and 5 swings it to her.'],
+    ['2 screens the middle.','2 comes down and screens the middle of the zone (X5).'],
+    ['4 in the middle of the paint.','4 steps in and cuts right to the middle of the paint, and 3 hits her for the shot.'],
+    ['1 is ready.','1 doesn\u2019t move much, but she stays in the playside corner ready to shoot.']],
+  'BLOB 2':[
+    ['Three across the free throw line.','Against a 2-3. 5 on the ball-side elbow, 3 in the middle, 2 on the opposite elbow. 1 in the opposite corner. 4 inbounds.'],
+    ['Swing it to the point.','5 pops out to the ball-side wing and catches it. 3 pops high to the point, and 5 swings it to her.'],
+    ['Get it to 4.','2 screens the middle of the zone (X5). 4 cuts to the middle of the paint, and 3 gets it to her every time, shot or not.'],
+    ['5 screens for 2.','5 comes down and screens the wing defender (X3). 2 comes out to the ball-side corner, and 4 kicks it out to her.'],
+    ['The shot, in order.','4 if she is open, then 2 in the corner, then 5 rolling to the basket if X3 goes out to 2.'],
+    ['1 is ready.','1 doesn\u2019t move much, but she stays in the opposite corner ready to shoot.']],
   'BLOB 3':[
     ['Three across the bottom.','2, 3 and 5 line up across the bottom. 1 starts on the ball-side elbow, then pops out to the three point line.'],
     ['5 screens the middle of the zone.','The middle defender (X5), as close to the basket as possible.'],
@@ -2318,6 +2332,8 @@ const BOX=Object.assign({4:[8.6,-2.4],5:[5.6,5.4],1:[-5.6,5.4],3:[6,19],2:[-6,19
 const BOXM=with_(BOX,{x4:[6.5,1.2],x5:[3.6,5.2],x1:[-3.8,5],x3:[4.6,16.5],x2:[-4.4,16.5]});
 const BOX8=with_(BOXM,{2:[-5.6,5.4],1:[-6,19],x2:[-3.8,5],x1:[-4.4,16.5]}); /* BLOB 8: BLOB 5 spots, man defense */
 const BOX5=BOX8;
+const ZB1={4:[8.6,-2.4],5:[6,19],3:[0,19],2:[-6,19],1:[21.5,3.5],x4:[-9.5,6.8],x5:[0,6.2],x3:[9.5,6.8],x1:[-6.5,15.5],x2:[6.5,15.5]}; /* BLOB 1: like 2, 1 in the playside corner */
+const ZB2={4:[8.6,-2.4],5:[6,19],3:[0,19],2:[-6,19],1:[-21.5,3.5],x4:[-9.5,6.8],x5:[0,6.2],x3:[9.5,6.8],x1:[-6.5,15.5],x2:[6.5,15.5]}; /* BLOB 2 vs a 2-3 (Coach 11/29) */
 const BOX10=with_(BOX8,{2:[8.6,-2.4],4:[-5.6,5.4],x2:[6.5,1.2],x4:[-3.8,5]}); /* BLOB 10: 2 inbounds, 4 on the backside block (Coach 11/29) */ /* BLOB 5: 2 backside block, 1 backside elbow, shown vs man (Coach 11/29) */
 Object.assign(BLOB_RULES,{
   'BLOB 4':[
@@ -2487,6 +2503,30 @@ PLAYS.push(
    {cap:'2 comes back right, off 5\u2019s screen, out to the right corner. X2 gets caught on the screen. 3 dribbles back to the right.',a:[C(2,[22,3.5],[7,1]),C('x2',[6.6,4.4]),D(3,[15,21.8]),C('x3',[12.2,19.6])]},
    {cap:'3 throws it to 2 in the right corner for the shot.',a:[P(3,2)]}
   ],end:'Looks just like BLOB 10, but 2 fakes toward the stagger and comes back right off 5\u2019s screen to the right corner. 3 dribbles left, comes back right, and hits 2 for the shot.'},
+ {id:'blob-1',series:'BLOB 1',title:'BLOB 1',sub:'Zone: like BLOB 2, 1 in the playside corner',view:'blob',start:ZB1,ball:'4',
+  steps:[
+   {cap:'Three across the free throw line vs a 2-3, just like BLOB 2, but 1 starts in the playside corner. 5 pops out to the ball-side wing. X2 steps out to her.',a:[C(5,[16,18.6],[12,20.5]),C('x2',[12.4,16.4])]},
+   {cap:'4 throws it in to 5 on the wing.',a:[P(4,5),C('x3',[12.6,7])]},
+   {cap:'3 pops high to the point. The zone shifts toward the ball.',a:[C(3,[0,26.5],[0.6,23]),C('x1',[1.6,18.4]),C('x5',[2.6,6.4]),C('x4',[-6.4,6.6])]},
+   {cap:'5 swings it to 3 at the point.',a:[P(5,3)]},
+   {cap:'2 comes down from the opposite elbow and screens the middle of the zone (X5).',a:[SF(2,[4.2,7.8],[2.6,6.4]),C('x1',[3,21.2])]},
+   {cap:'4 steps in and cuts right to the middle of the paint, behind 2\u2019s screen.',a:[C(4,[1.6,10.8],[7,6])]},
+   {cap:'3 hits 4 in the middle of the paint for the shot. 1 stays in the playside corner, ready to shoot.',a:[P(3,4)]}
+  ],end:'Same entries as BLOB 2 with 1 in the playside corner. 5 catches it on the wing and swings it to 3 at the point. 2 screens the middle of the zone, and 3 hits 4 in the middle of the paint for the shot.'},
+ {id:'blob-2',series:'BLOB 2',title:'BLOB 2',sub:'Zone: three across the free throw line, 1 in the corner',view:'blob',start:ZB2,ball:'4',
+  steps:[
+   {cap:'Three across the free throw line vs a 2-3: 5 on the ball-side elbow, 3 in the middle, 2 on the opposite elbow. 1 is in the opposite corner. 5 pops out to the ball-side wing. X2 steps out to her.',a:[C(5,[16,18.6],[12,20.5]),C('x2',[12.4,16.4])]},
+   {cap:'4 throws it in to 5 on the wing.',a:[P(4,5),C('x3',[12,7.6])]},
+   {cap:'3 pops high to the point. The zone shifts toward the ball.',a:[C(3,[0,26.5],[0.6,23]),C('x1',[1.6,18.4]),C('x5',[2.6,6.4]),C('x4',[-6.4,6.6])]},
+   {cap:'5 swings it to 3 at the point.',a:[P(5,3)]},
+   {cap:'2 comes down from the opposite elbow and screens the middle of the zone (X5).',a:[SF(2,[3.2,9],[2.6,6.4]),C('x1',[3,21.2])]},
+   {cap:'4 steps in and cuts right to the middle of the paint, behind 2\u2019s screen.',a:[C(4,[0.4,14.6],[7,7])]},
+   {cap:'3 gets it to 4 in the middle of the paint. This is the first look every time, whether 4 has a shot or not. 1 stays in the opposite corner, ready to shoot.',a:[P(3,4),C('x3',[10.2,11.4]),C('x5',[1.6,10])]},
+   {cap:'Then 5 comes down and screens the wing defender of the zone (X3).',a:[SF(5,[12.8,10.2],[10.2,11.4])]},
+   {cap:'2 comes off 5\u2019s screen out wide on the ball side.',a:[C(2,[21.5,3.5],[12,3.6])]},
+   {cap:'4 kicks it out to 2 for the shot.',a:[P(4,2)]},
+   {from:9,cap:'The shot, in order:',reads:['4 shoots it if she is open','2 in the corner','5 rolling to the basket, if X3 goes out to 2'],a:[O(4,4,1,[-2.2,-1.6]),O(4,2,2),C(5,[5.8,4.4],[10.6,6.4]),C('x3',[16.8,5.8]),O(4,5,3,[2.2,1.4])]}
+  ],end:'5 pops to the wing and catches the inbound, then swings it to 3 at the point. 2 screens the middle of the zone, and 3 gets it to 4 in the paint: first look every time. Then 5 screens X3, 2 comes out wide, and 4 kicks it out to her for the shot. The shot: 4, then 2, then 5 rolling to the basket if X3 goes out to 2.'},
  {id:'blob-7',series:'BLOB 7',title:'BLOB 7',sub:'Like BLOB 5, then 5 screens for 3 and rolls',view:'blob',start:BOX8,ball:'4',
   steps:[
    {cap:'Box set, just like BLOB 5. 5 and 3 screen right where they are. 2 comes over the top of 5\u2019s screen to the ball-side corner. 1 comes over the top of 3\u2019s screen to the ball-side wing. Their defenders chase them over the screens.',a:[SF(5,[5.6,5.4],[2,9]),SF(3,[6,19],[2,21]),C(2,[22,3.5],[5,12]),C('x2',[19,4.6],[9.5,8]),C(1,[14.5,22.5],[1,22]),C('x1',[9,20.5])]},
@@ -2685,6 +2725,69 @@ READS.push(
    {t:'Shoot it',why:'2 is the main read. Dribble left, come back right, and hit her in the corner.'},
    {t:'Throw it back to 5',why:'5 is going to screen. Dribble left, come back right, and hit 2.'}],
   show:[{a:[D(3,[10.4,24.4])]},{a:[D(3,[15,21.8])]}]},
+ {id:'blob1-r-5',series:'BLOB 1',view:'blob',you:'5',ball:'4',pos:ZB1,
+  sit:'BLOB 1 vs a 2-3. You start on the ball-side elbow.',
+  q:'What do you do?',
+  choices:[
+   {t:'Pop out to the wing',ok:true,why:'Pop out to the ball-side wing and catch the inbound. Then swing it to 3 at the point.'},
+   {t:'Screen the middle',why:'2 screens the middle. You pop out to the wing and catch it.'},
+   {t:'Cut to the rim',why:'Pop out to the ball-side wing and catch the inbound.'},
+   {t:'Pop to the point',why:'3 pops to the point. You pop out to the wing.'}],
+  show:[{a:[C(5,[16,18.6],[12,20.5])]}]},
+ {id:'blob1-r-2',series:'BLOB 1',view:'blob',you:'2',ball:'3',pos:with_(ZB1,{5:[16,18.6],x2:[12.4,16.4],x3:[12.6,7],3:[0,26.5],x1:[1.6,18.4],x5:[2.6,6.4],x4:[-6.4,6.6]}),
+  sit:'BLOB 1. 5 swung it to 3 at the point. You are on the opposite elbow.',
+  q:'What is your job?',
+  choices:[
+   {t:'Screen the middle (X5)',ok:true,why:'Come down and screen the middle of the zone, so 4 can get to the middle of the paint.'},
+   {t:'Pop to the corner',why:'1 is in the corner. Come down and screen the middle of the zone.'},
+   {t:'Cut to the rim',why:'Come down and screen the middle of the zone for 4.'},
+   {t:'Stay on the elbow',why:'Come down and screen the middle of the zone for 4.'}],
+  show:[{a:[SF(2,[4.2,7.8],[2.6,6.4])]}]},
+ {id:'blob1-r-1',series:'BLOB 1',view:'blob',you:'1',ball:'3',pos:with_(ZB1,{5:[16,18.6],x2:[12.4,16.4],x3:[12.6,7],3:[0,26.5],x1:[3,21.2],x5:[2.6,6.4],x4:[-6.4,6.6],2:[4.2,7.8],4:[1.6,10.8]}),
+  sit:'BLOB 1. 4 is cutting to the middle of the paint. You are in the playside corner.',
+  q:'What do you do?',
+  choices:[
+   {t:'Stay ready to shoot',ok:true,why:'You don\u2019t move much. Stay in the corner, ready to shoot.'},
+   {t:'Cut to the rim',why:'Stay in the corner, ready to shoot.'},
+   {t:'Come up to the wing',why:'Stay in the corner, ready to shoot.'},
+   {t:'Screen for 4',why:'2 screens for 4. Stay in the corner, ready to shoot.'}],
+  show:[]},
+ {id:'blob2-r-3',series:'BLOB 2',view:'blob',you:'3',ball:'3',pos:with_(ZB2,{5:[16,18.6],x2:[12.4,16.4],x3:[12,7.6],3:[0,26.5],x1:[3,21.2],x5:[2.6,6.4],x4:[-6.4,6.6],2:[3.2,9],4:[0.4,14.6]}),
+  sit:'BLOB 2. 2 screened the middle, and 4 cut to the middle of the paint.',
+  q:'What do you do?',
+  choices:[
+   {t:'Get it to 4',ok:true,why:'Get it to 4 in the middle of the paint. That is the first look every time, shot or not.'},
+   {t:'Skip it to 1',why:'Get it to 4 first, every time.'},
+   {t:'Swing it back to 5',why:'Get it to 4 in the middle of the paint first, every time.'},
+   {t:'Shoot it',why:'Get it to 4 in the middle of the paint first, every time.'}],
+  show:[{a:[P(3,4)]}]},
+ {id:'blob2-r-5',series:'BLOB 2',view:'blob',you:'5',ball:'4',pos:with_(ZB2,{5:[16,18.6],x2:[12.4,16.4],x3:[10.2,11.4],3:[0,26.5],x1:[3,21.2],x5:[1.6,10],x4:[-6.4,6.6],2:[3.2,9],4:[0.4,14.6]}),
+  sit:'BLOB 2. 3 got it to 4 in the middle of the paint. You are on the wing.',
+  q:'What do you do?',
+  choices:[
+   {t:'Screen X3 for 2',ok:true,why:'Come down and screen the wing defender (X3), so 2 can get out to the corner. If X3 goes out to 2, roll to the basket.'},
+   {t:'Stay on the wing',why:'Come down and screen X3 for 2.'},
+   {t:'Cut to the rim',why:'Screen X3 for 2 first. Roll to the basket if X3 goes out to 2.'},
+   {t:'Screen the middle',why:'2 already screened the middle. You screen X3 for 2.'}],
+  show:[{a:[SF(5,[12.8,10.2],[10.2,11.4])]}]},
+ {id:'blob2-r-2',series:'BLOB 2',view:'blob',you:'2',ball:'4',pos:with_(ZB2,{5:[16,18.6],x2:[12.4,16.4],x3:[10.2,11.4],3:[0,26.5],x1:[3,21.2],x5:[1.6,10],x4:[-6.4,6.6],2:[3.2,9],4:[0.4,14.6]}),ctx:[SF(5,[12.8,10.2],[10.2,11.4])],
+  sit:'BLOB 2. You screened the middle, 4 caught it in the paint, and 5 is screening X3.',
+  q:'Where do you go?',
+  choices:[
+   {t:'Off 5, to the corner',ok:true,why:'Come off 5\u2019s screen out to the ball-side corner. 4 kicks it out to you.'},
+   {t:'Roll to the rim',why:'Come off 5\u2019s screen out to the ball-side corner.'},
+   {t:'Pop to the point',why:'3 is at the point. Come off 5\u2019s screen to the corner.'},
+   {t:'Stay in the lane',why:'That is three seconds. Come off 5\u2019s screen to the corner.'}],
+  show:[{a:[C(2,[21.5,3.5],[12,3.6])]}]},
+ {id:'blob2-r-4',series:'BLOB 2',view:'blob',you:'4',ball:'4',pos:with_(ZB2,{5:[12.8,10.2],x2:[12.4,16.4],x3:[10.2,11.4],3:[0,26.5],x1:[3,21.2],x5:[1.6,10],x4:[-6.4,6.6],2:[21.5,3.5],4:[0.4,14.6]}),
+  sit:'BLOB 2. You caught it in the middle of the paint. 2 came out to the corner off 5\u2019s screen.',
+  q:'What is the order for the shot?',
+  choices:[
+   {t:'Me, then 2, then 5',ok:true,why:'Shoot it if you are open. Then 2 in the corner. Then 5 rolling to the basket if X3 goes out to 2.'},
+   {t:'2, then me, then 5',why:'You first if you are open. Then 2, then 5 rolling.'},
+   {t:'5, then 2, then me',why:'You first if you are open. Then 2, then 5 rolling.'},
+   {t:'Back out to 3',why:'You first, then 2 in the corner, then 5 rolling to the basket.'}],
+  show:[{a:[P(4,2)]}]},
  {id:'blob8n-r-5',series:'BLOB 8',view:'blob',you:'5',ball:'4',pos:BOX8,
   sit:'BLOB 8. You start on the ball-side block.',
   q:'What is your job?',
@@ -2755,6 +2858,14 @@ WHERE.push(
   q:'BLOB 11. You faked toward the stagger, and 5 screened X2. Where do you go?',
   ans:[22,3.5],tol:4.5,why:'Come back right off 5\u2019s screen, out to the right corner.',
   show:[{a:[C(2,[22,3.5],[7,1])]}]},
+ {id:'blob1-w-4',series:'BLOB 1',view:'blob',you:'4',ball:'3',pos:with_(ZB1,{5:[16,18.6],x2:[12.4,16.4],x3:[12.6,7],3:[0,26.5],x1:[1.6,18.4],x5:[2.6,6.4],x4:[-6.4,6.6]}),ctx:[SF(2,[4.2,7.8],[2.6,6.4])],
+  q:'BLOB 1. 2 is screening the middle of the zone. Where do you go?',
+  ans:[1.6,10.8],tol:3.5,why:'Step in and cut right to the middle of the paint, close to the basket, a touch to the right. 3 hits you for the shot.',
+  show:[{a:[C(4,[1.6,10.8],[7,6])]}]},
+ {id:'blob2-w-4',series:'BLOB 2',view:'blob',you:'4',ball:'3',pos:with_(ZB2,{5:[16,18.6],x2:[12.4,16.4],x3:[12,7.6],3:[0,26.5],x1:[1.6,18.4],x5:[2.6,6.4],x4:[-6.4,6.6]}),ctx:[SF(2,[3.2,9],[2.6,6.4])],
+  q:'BLOB 2. 2 is screening the middle of the zone. Where do you go?',
+  ans:[0.4,14.6],tol:3.5,why:'Step in and cut to the middle of the paint, a little higher, just past the dotted line. 3 gets it to you every time.',
+  show:[{a:[C(4,[0.4,14.6],[7,7])]}]},
  {id:'blob8n-w-1',series:'BLOB 8',view:'blob',you:'1',ball:'4',pos:with_(BOX8,{5:[6.3,8.6],3:[6.3,13.4],x5:[4.2,7.8],x3:[4.4,14.2]}),ctx:[SF(5,[6.3,8.6],[0,11]),SF(3,[6.3,13.4],[0,11])],
   q:'BLOB 8. 5 and 3 set the double screen. Where do you go?',
   ans:[20.5,9],tol:5,why:'Off the double screen, out to the ball-side wing/corner for a three.',
@@ -2774,10 +2885,10 @@ const CATS=[
     {id:'mand',title:'Man Defenses',sub:'Half court and full court man-to-man',groups:[]},  /* Built but hidden until Coach finalizes the defenses. To restore, put these back in groups: {id:'manrules',title:'Rules',sub:'The rules for all our man defenses',series:['Man Rules']}, {id:'ballscreens',title:'Ball Screen Coverages',sub:'Switch or Fire, and where our help goes',series:['Ball Screens']}, {id:'postd',title:'Post Defense',sub:'Front from the baseline side. Caught behind? Make her go middle',series:['Post D']}, {id:'m5',title:'5',sub:'All five pick up at half court',series:['5']}, {id:'m6',title:'6',sub:'5+1: one is up turning',series:['6']}, {id:'m7',title:'7',sub:'5+2: two are up turning',series:['7']}, {id:'m8',title:'8',sub:'5+3: three are up turning',series:['8']}, {id:'m9',title:'9',sub:'5+4: four are up turning',series:['9']}, {id:'m10',title:'10',sub:'5+5: all five are up turning',series:['10']} */
     {id:'zoned',title:'Zone Defenses',sub:'2-3, 1-3-1 and our jumps',groups:[]},
     {id:'press',title:'Presses',sub:'Full-court traps',groups:[]}]},
-  {id:'blob',title:'BLOBs',sub:'Baseline Out-of-Bounds Plays',groups:[{id:'b3',title:'BLOB 3',sub:'Three across: screen the middle, 2 cuts to the ball',series:['BLOB 3']},{id:'b4',title:'BLOB 4',sub:'Like 3: catch it high, throw it back to 4',series:['BLOB 4']},{id:'b5',title:'BLOB 5',sub:'Box: double screen across, enter to the corner, post up',series:['BLOB 5']},{id:'b6',title:'BLOB 6',sub:'Box: 5 pops to the corner, 3 screens for 1',series:['BLOB 6']},{id:'b7',title:'BLOB 7',sub:'Like BLOB 5, then 5 screens for 3 and rolls',series:['BLOB 7']},{id:'b8',title:'BLOB 8',sub:'Box: 5 and 3 step together, double screen for 1',series:['BLOB 8']},{id:'b9',title:'BLOB 9',sub:'Box: 2 screens for 3, then 5 screens the screener',series:['BLOB 9']},{id:'b10',title:'BLOB 10',sub:'Box, 2 inbounds: swing it, stagger for 2',series:['BLOB 10']},{id:'b11',title:'BLOB 11',sub:'Looks like 10: 2 fakes left, comes back to the right corner',series:['BLOB 11']}]}  /* BLOB 3 is final (Coach) but hidden until more BLOBs are ready: {id:'b3',title:'BLOB 3',sub:'Three across: screen the middle, 2 cuts to the ball',series:['BLOB 3']} */,
+  {id:'blob',title:'BLOBs',sub:'Baseline Out-of-Bounds Plays',groups:[{id:'b1',title:'BLOB 1',sub:'Zone: like BLOB 2, 1 in the playside corner',series:['BLOB 1']},{id:'b2',title:'BLOB 2',sub:'Zone: three across the free throw line, 1 in the corner',series:['BLOB 2']},{id:'b3',title:'BLOB 3',sub:'Three across: screen the middle, 2 cuts to the ball',series:['BLOB 3']},{id:'b4',title:'BLOB 4',sub:'Like 3: catch it high, throw it back to 4',series:['BLOB 4']},{id:'b5',title:'BLOB 5',sub:'Box: double screen across, enter to the corner, post up',series:['BLOB 5']},{id:'b6',title:'BLOB 6',sub:'Box: 5 pops to the corner, 3 screens for 1',series:['BLOB 6']},{id:'b7',title:'BLOB 7',sub:'Like BLOB 5, then 5 screens for 3 and rolls',series:['BLOB 7']},{id:'b8',title:'BLOB 8',sub:'Box: 5 and 3 step together, double screen for 1',series:['BLOB 8']},{id:'b9',title:'BLOB 9',sub:'Box: 2 screens for 3, then 5 screens the screener',series:['BLOB 9']},{id:'b10',title:'BLOB 10',sub:'Box, 2 inbounds: swing it, stagger for 2',series:['BLOB 10']},{id:'b11',title:'BLOB 11',sub:'Looks like 10: 2 fakes left, comes back to the right corner',series:['BLOB 11']}]}  /* BLOB 3 is final (Coach) but hidden until more BLOBs are ready: {id:'b3',title:'BLOB 3',sub:'Three across: screen the middle, 2 cuts to the ball',series:['BLOB 3']} */,
   {id:'slob',title:'SLOBs',sub:'Sideline Out-of-Bounds Plays',groups:[]}  /* Kansas + Kansas 2 are built but hidden until Coach finishes reviewing them: add back {id:'kansas',title:'Kansas',series:['Kansas','Kansas 2']} */
 ];
-const SERIES_SUB={Transition:'Primary break first, then rim runner, wings and slots',Rules:'The rules every play is built on, and reading the floor',Low:'Two slots, two wings, post on the block',Splits:'Post touch: Fill, Curl, Basket or Slip',Point:'Post at her elbow: Split Away and the back screen','5 Out':'Post up top: dribble to a side to split','Man Rules':'The rules for all our man defenses','Ball Screens':'Switch or Fire, and where our help goes','Post D':'Front from the baseline side. Caught behind? Make her go middle','Kansas':'Get it to the corner, then the lob','BLOB 3':'Three across: screen the middle, 2 cuts to the ball','BLOB 4':'Like 3: catch it high, throw it back to 4','BLOB 5':'Box: double screen across, enter to the corner, post up','BLOB 6':'Box: 5 pops to the corner, 3 screens for 1','BLOB 7':'Like BLOB 5, then 5 screens for 3 and rolls','BLOB 10':'Box, 2 inbounds: swing it, stagger for 2','BLOB 11':'Looks like 10: 2 fakes left, comes back to the right corner','BLOB 8':'Box: 5 and 3 step together, double screen for 1','BLOB 9':'Box: 2 screens for 3, then 5 screens the screener','Kansas 2':'Looks like Kansas, then a back screen and lob','5':'All five pick up at half court','6':'5+1: one is up turning','7':'5+2: two are up turning','8':'5+3: three are up turning','9':'5+4: four are up turning','10':'5+5: all five are up turning'};
+const SERIES_SUB={Transition:'Primary break first, then rim runner, wings and slots',Rules:'The rules every play is built on, and reading the floor',Low:'Two slots, two wings, post on the block',Splits:'Post touch: Fill, Curl, Basket or Slip',Point:'Post at her elbow: Split Away and the back screen','5 Out':'Post up top: dribble to a side to split','Man Rules':'The rules for all our man defenses','Ball Screens':'Switch or Fire, and where our help goes','Post D':'Front from the baseline side. Caught behind? Make her go middle','Kansas':'Get it to the corner, then the lob','BLOB 1':'Zone: like BLOB 2, 1 in the playside corner','BLOB 2':'Zone: three across the free throw line, 1 in the corner','BLOB 3':'Three across: screen the middle, 2 cuts to the ball','BLOB 4':'Like 3: catch it high, throw it back to 4','BLOB 5':'Box: double screen across, enter to the corner, post up','BLOB 6':'Box: 5 pops to the corner, 3 screens for 1','BLOB 7':'Like BLOB 5, then 5 screens for 3 and rolls','BLOB 10':'Box, 2 inbounds: swing it, stagger for 2','BLOB 11':'Looks like 10: 2 fakes left, comes back to the right corner','BLOB 8':'Box: 5 and 3 step together, double screen for 1','BLOB 9':'Box: 2 screens for 3, then 5 screens the screener','Kansas 2':'Looks like Kansas, then a back screen and lob','5':'All five pick up at half court','6':'5+1: one is up turning','7':'5+2: two are up turning','8':'5+3: three are up turning','9':'5+4: four are up turning','10':'5+5: all five are up turning'};
 const SERIES_TITLE={'Man Rules':'Man Defense Rules','Ball Screens':'Ball Screen Coverages','Post D':'Post Defense'};
 const stitle=x=>SERIES_TITLE[x]||x;
 const SERIES_RULES=Object.assign({Transition:TRANS_RULES,Rules:RULES,Low:LOW_RULES,Splits:SPLIT_RULES,Point:POINT_RULES,'5 Out':FIVE_RULES,'Man Rules':HCM_RULES,'Ball Screens':BS_RULES,'Post D':PD_RULES},NUM_RULES,KAN_RULES,BLOB_RULES);
