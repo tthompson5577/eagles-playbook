@@ -1062,6 +1062,61 @@ WHERE.push(
   show:[{a:[SF(5,[5.8,29.6],[6,31.8])]},{a:[C(2,[-2,8],[-2,28])]}]}
 );
 
+/* ===== Press Breaks (Coach 11/29). Full court: we inbound under the bottom basket (baseline y = 94) and attack the top. 4 always inbounds. ===== */
+const PB2={4:[3,95.8],1:[-6,75],2:[6,75],5:[-17,47],3:[17,47]}; /* 2 Guard (no defense shown for now) */
+const PB3={4:[3,95.8],1:[-6,75],2:[6,75],5:[-17,47],3:[17,47]}; /* 3 Guard (no defense shown for now) */
+const PB_RULES={
+  '3 Guard':[
+    ['Even front presses.','Run 3 Guard against even fronts: 2-2-1 and 2-1-2.'],
+    ['Same start as 2 Guard.','4 inbounds. 1 and 2 start at the elbows and get open. 3 and 5 at half court, one on each side.'],
+    ['4 stays behind the ball.','After she inbounds it, 4 does not cut through. She stays behind the ball in the middle of the court as the reversal option.'],
+    ['4 never holds it.','If 4 gets it from a guard, she quickly reverses it to the other guard.'],
+    ['Opposite player cuts to the middle.','The player away from the ball (3 or 5) flashes to the middle. The other one goes a little down her sideline to give her room.'],
+    ['3 and 5 work together.','If the ball is reversed, they keep an X going: the new opposite player flashes to the middle, and the other goes out to the sideline.'],
+    ['Three options, every time.','Whoever has it: sideline, middle, or reverse it back to 4.'],
+    ['Hit the middle? Run.','Any time we hit the middle, the guard who threw it has to be ready to run down the open sideline.']],
+  '2 Guard':[
+    ['Odd front presses.','Run 2 Guard against odd fronts: 1-2-2, 1-2-1-1 (diamond), and any extended 1-3-1.'],
+    ['4 always inbounds.','4 takes it out under the basket.'],
+    ['1 and 2 get open.','They start at the elbows. Screen for each other or just flash to your side, but you have to get open.'],
+    ['3 and 5 at half court.','One on each side. If we have trouble getting it in, flash toward the ball.'],
+    ['4 cuts through the middle.','As soon as she inbounds it, 4 steps in and cuts through the middle.'],
+    ['1 and 2 handle the ball.','Whoever does not have it stays slightly behind ball level, so we always have a passing angle.'],
+    ['Three options, every time.','Whichever guard has it always has three options: sideline, middle, or reverse it back to the other guard.'],
+    ['3 and 5 find room.','They have freedom to find space on their sidelines, but they stay deeper than 4. No hard cuts back unless we cannot get it entered.'],
+    ['Middle open? Hit 4.','If the middle is open, get it to 4. If she catches it in the middle, she is looking to kick it down a sideline to 3 or 5.'],
+    ['Hit the middle? Run.','Any time we hit the middle, the guard who threw it has to be ready to run down the open sideline.']]
+};
+PLAYS.push(
+ {id:'pb-3guard',series:'3 Guard',title:'3 Guard',sub:'Press break vs even fronts (2-2-1, 2-1-2)',view:'press',start:PB3,ball:'4',
+  steps:[
+   {cap:'3 Guard. Same start as 2 Guard: 4 inbounds under the basket, 1 and 2 at the elbows, 3 and 5 at half court, one on each side.',a:[]},
+   {cap:'1 and 2 have to get open. They can screen for each other, or just flash to their side.',a:[C(1,[-14,71.5],[-9,73]),C(2,[14,71.5],[9,73])]},
+   {cap:'4 inbounds it to 2.',a:[P(4,2)]},
+   {cap:'4 steps in, but she does not cut through. She stays behind the ball in the middle of the court as the reversal option. 5, the player opposite the ball, cuts to the middle.',a:[C(4,[0.6,79],[3,87]),C(5,[-0.6,54.6],[-11,50])]},
+   {cap:'3 and 5 work together. With 5 flashing to the middle, 3 goes a little down her sideline to give her room.',a:[C(3,[19.6,41])]},
+   {cap:'2 always has three options:',list:['Sideline: 3','Middle: 5','Reverse: 4, behind her in the middle'],a:[O(2,3),O(2,5),O(2,4)]},
+   {cap:'Say 2 reverses it to 4. 4 never holds it.',a:[P(2,4)]},
+   {cap:'4 quickly reverses it on to 1.',a:[P(4,1)]},
+   {cap:'On the reversal, 3 and 5 X. 3 flashes to the middle, and 5 goes out to the other sideline.',a:[C(3,[0.8,54.6],[12,47]),C(5,[-19.6,41],[-10,48])]},
+   {cap:'1 hits 3 in the middle of the court.',a:[P(1,3)]},
+   {cap:'2\u2019s sideline is open, so she sprints down the court. 3 is looking to kick it down a sideline: 2 or 5.',a:[C(2,[20,49],[19.6,64]),O(3,2),O(3,5)]}
+  ],end:'Same start as 2 Guard. 4 stays behind the ball in the middle as the reversal. The opposite player cuts to the middle, and the ball-side player finds room on her sideline. Sideline, middle, or reverse.'},
+ {id:'pb-2guard',series:'2 Guard',title:'2 Guard',sub:'Press break vs odd fronts (1-2-2, diamond, 1-3-1)',view:'press',start:PB2,ball:'4',
+  steps:[
+   {cap:'2 Guard. 4 inbounds under the basket. 1 and 2 start at the elbows. 3 and 5 are at half court, one on each side.',a:[]},
+   {cap:'1 and 2 have to get open. They can screen for each other, or just flash to their side. (Having trouble getting it in? 3 and 5 flash toward the ball.)',a:[C(1,[-13,85],[-9,80]),C(2,[13,85],[9,80])]},
+   {cap:'4 inbounds it to 2.',a:[P(4,2)]},
+   {cap:'4 steps in and cuts right through the middle. 1 stays slightly behind ball level, so 2 always has a passing angle back to her.',a:[C(4,[0,66],[1,84]),C(1,[-9.5,87])]},
+   {cap:'3 and 5 find space on their sidelines, deeper than 4. They do not need to cut back hard unless we cannot get it entered.',a:[C(3,[19.6,43]),C(5,[-19.6,43])]},
+   {cap:'2 always has three options:',list:['Sideline: 3','Middle: 4','Reverse: 1, behind her'],a:[O(2,3),O(2,4),O(2,1)]},
+   {cap:'2 reverses it back to 1. Nobody moves. Everyone keeps her spot.',a:[P(2,1)]},
+   {cap:'Now 1 has the same three options:',list:['Sideline: 5','Middle: 4','Reverse: 2'],a:[O(1,5),O(1,4),O(1,2)]},
+   {cap:'If the middle is open, 1 hits 4.',a:[P(1,4)]},
+   {cap:'If 4 catches it in the middle, she is looking to kick it down a sideline, to 3 or 5. Either one is fine.',a:[O(4,3),O(4,5)]}
+  ],end:'4 inbounds and cuts through the middle. 1 and 2 handle the ball, and the one without it stays slightly behind ball level for a passing angle. 3 and 5 flash toward the ball if we have trouble getting it in.'}
+);
+
 /* =====================================================================
    ENGINE
    ===================================================================== */
@@ -1112,7 +1167,7 @@ const DEFS=`<defs>
 <marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker>
 <marker id="ahg" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd25a"/></marker>
 </defs>`;
-const VIEWS={half:'-26 -1.5 52 36.5',full:'-26 -1.5 52 50',full94:'-26 -1.5 52 99.5',slob:'-26 -1.5 54.5 60',blob:'-26 -7 52 42'};
+const VIEWS={half:'-26 -1.5 52 36.5',full:'-26 -1.5 52 50',full94:'-26 -1.5 52 99.5',slob:'-26 -1.5 54.5 60',blob:'-26 -7 52 42',press:'-26 36 52 62'};
 const noFloor=c=>c.replace(/<rect x="-26"[^>]*\/>/,'').replace(/<text[\s\S]*?<\/text>/,'');
 const COURT_FULL='<rect x="-26" y="-2" width="52" height="99" fill="#1f5d3e"/>'+COURT.replace(/<rect x="-26"[^>]*\/>/,'')+'<g transform="matrix(1 0 0 -1 0 94)">'+noFloor(COURT)+'</g>';
 
@@ -1140,6 +1195,7 @@ function arrowSvg(a,st,en,opt){
     const A=st.pos[a.f],B=(en||st).pos[a.r];if(!A||!B)return '';
     if(a.f===a.r){const bx=A[0]+(a.off||[1.9,-1.9])[0],by=A[1]+(a.off||[1.9,-1.9])[1];return `<g opacity="${op}"><circle cx="${f2(bx)}" cy="${f2(by)}" r="1.25" fill="#ffd25a" stroke="#0f3d28" stroke-width=".2"/><text x="${f2(bx)}" y="${f2(by+.08)}" text-anchor="middle" dominant-baseline="central" font-size="1.6" font-weight="800" fill="#0f3d28" font-family="system-ui,sans-serif">${a.n}</text></g>`;} /* the passer herself: badge only */
     const [p,q]=shorten(A,B,1.9,2.2),bx=B[0]+(a.off||[1.9,-1.9])[0],by=B[1]+(a.off||[1.9,-1.9])[1];
+    if(a.n==null)return `<g opacity="${op}"><path d="M${f2(p[0])} ${f2(p[1])}L${f2(q[0])} ${f2(q[1])}" fill="none" stroke="#ffd25a" stroke-width=".3" stroke-linecap="round" stroke-dasharray="1 .7" marker-end="url(#ahg)"/></g>`; /* a look with no number */
     return `<g opacity="${op}"><path d="M${f2(p[0])} ${f2(p[1])}L${f2(q[0])} ${f2(q[1])}" fill="none" stroke="#ffd25a" stroke-width=".3" stroke-linecap="round" stroke-dasharray="1 .7" marker-end="url(#ahg)"/>`+
       `<circle cx="${f2(bx)}" cy="${f2(by)}" r="1.25" fill="#ffd25a" stroke="#0f3d28" stroke-width=".2"/><text x="${f2(bx)}" y="${f2(by+.08)}" text-anchor="middle" dominant-baseline="central" font-size="1.6" font-weight="800" fill="#0f3d28" font-family="system-ui,sans-serif">${a.n}</text></g>`;
   }
@@ -1177,7 +1233,7 @@ function courtSvg(f){
   const offs=ids.filter(k=>k[0]!=='x').map(k=>playerSvg(k,f.pos[k],!!f.you&&k===f.you)).join('');
   let bxy=f.ballXY;if(!bxy&&f.ball&&f.pos[f.ball])bxy=[f.pos[f.ball][0]+BALL_OFF[0],f.pos[f.ball][1]+BALL_OFF[1]];
   const ball=bxy?`<circle cx="${f2(bxy[0])}" cy="${f2(bxy[1])}" r=".85" fill="#ff7a1a" stroke="#5a2600" stroke-width=".15"/>`:'';
-  return `<svg class="court${f.view==='full94'?' tall':''}" viewBox="${VIEWS[f.view||'half']}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Half-court diagram">${DEFS}${f.view==='full94'||f.view==='slob'?COURT_FULL:COURT}${f.under||''}${(f.arrows||[]).join('')}${defs}${offs}${ball}${f.marks||''}</svg>`;
+  return `<svg class="court${f.view==='full94'?' tall':''}" viewBox="${VIEWS[f.view||'half']}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Half-court diagram">${DEFS}${f.view==='full94'||f.view==='slob'||f.view==='press'?COURT_FULL:COURT}${f.under||''}${(f.arrows||[]).join('')}${defs}${offs}${ball}${f.marks||''}</svg>`;
 }
 
 /* animate one step from st; calls onFrame(frame) and done(en) */
@@ -2794,6 +2850,105 @@ READS.push(
    {t:'5, then 2, then me',why:'You first if you are open. Then 2, then 5 rolling.'},
    {t:'Back out to 3',why:'You first, then 2 in the corner, then 5 rolling to the basket.'}],
   show:[{a:[P(4,2)]}]},
+ {id:'pb2-r-which',series:'2 Guard',view:'press',you:'4',ball:'4',pos:PB2,
+  sit:'They are in a 1-2-2 press.',
+  q:'Which press break do we run?',
+  choices:[
+   {t:'2 Guard',ok:true,why:'2 Guard is for odd fronts: 1-2-2, the 1-2-1-1 diamond, and any extended 1-3-1.'},
+   {t:'3 Guard',why:'3 Guard is for even fronts like a 2-2-1. A 1-2-2 is an odd front: 2 Guard.'},
+   {t:'Kansas',why:'Kansas is a SLOB. Against a 1-2-2 press, run 2 Guard.'},
+   {t:'BLOB 5',why:'That is a baseline play. Against a 1-2-2 press, run 2 Guard.'}],
+  show:[]},
+ {id:'pb2-r-4',series:'2 Guard',view:'press',you:'4',ball:'2',pos:with_(PB2,{1:[-13,85],2:[13,85]}),ctx:[P(4,2)],
+  sit:'2 Guard. You just inbounded it to 2.',
+  q:'What do you do now?',
+  choices:[
+   {t:'Cut through the middle',ok:true,why:'In 2 Guard, step in and cut right through the middle.'},
+   {t:'Stay behind the ball',why:'That is 3 Guard. In 2 Guard, cut through the middle.'},
+   {t:'Run to the corner',why:'Step in and cut through the middle.'},
+   {t:'Stay out of bounds',why:'Step in and cut through the middle.'}],
+  show:[{a:[C(4,[0,66],[1,84])]}]},
+ {id:'pb2-r-1',series:'2 Guard',view:'press',you:'1',ball:'2',pos:with_(PB2,{1:[-13,85],2:[13,85]}),ctx:[P(4,2)],
+  sit:'2 Guard. 4 inbounded it to 2 on the other side.',
+  q:'Where do you go?',
+  choices:[
+   {t:'Slightly behind the ball',ok:true,why:'The guard without the ball stays slightly behind ball level, so 2 always has a passing angle back to you.'},
+   {t:'Sprint ahead of the ball',why:'Stay slightly behind ball level, so 2 can reverse it to you.'},
+   {t:'Cut through the middle',why:'4 cuts through the middle. You stay slightly behind ball level.'},
+   {t:'Go to her side to help',why:'Stay on your side, slightly behind ball level.'}],
+  show:[{a:[C(1,[-9.5,87])]}]},
+ {id:'pb2-r-2',series:'2 Guard',view:'press',you:'2',ball:'2',pos:with_(PB2,{1:[-9.5,87],2:[13,85],4:[0,66],3:[19.6,43],5:[-19.6,43]}),
+  sit:'2 Guard. You caught the inbound. 4 cut through the middle, and 3 and 5 found space on the sidelines.',
+  q:'What are your options?',
+  choices:[
+   {t:'Sideline, middle, reverse',ok:true,why:'Every time: sideline to 3, middle to 4, or reverse it back to 1.'},
+   {t:'Dribble it up alone',why:'You always have three options: sideline, middle, or reverse.'},
+   {t:'Only the sideline',why:'Sideline, middle, or reverse. All three, every time.'},
+   {t:'Throw it long',why:'Sideline, middle, or reverse.'}],
+  show:[{a:[O(2,3),O(2,4),O(2,1)]}]},
+ {id:'pb2-r-4mid',series:'2 Guard',view:'press',you:'4',ball:'4',pos:with_(PB2,{1:[-9.5,87],2:[13,85],4:[0,66],3:[19.6,43],5:[-19.6,43]}),
+  sit:'2 Guard. You caught it in the middle of the court.',
+  q:'What are you looking for?',
+  choices:[
+   {t:'Kick it down a sideline',ok:true,why:'If you catch it in the middle, look to kick it down a sideline to 3 or 5. Either one is fine.'},
+   {t:'Hold it and wait',why:'Look to kick it down a sideline to 3 or 5.'},
+   {t:'Pass it back to 2',why:'Look ahead: kick it down a sideline to 3 or 5.'},
+   {t:'Dribble to the corner',why:'Look to kick it down a sideline to 3 or 5.'}],
+  show:[{a:[O(4,3),O(4,5)]}]},
+ {id:'pb2-r-35',series:'2 Guard',view:'press',you:'3',ball:'2',pos:with_(PB2,{1:[-13,85],2:[13,85]}),ctx:[P(4,2)],
+  sit:'2 Guard. 4 inbounded it to 2. You started at half court.',
+  q:'Where do you go?',
+  choices:[
+   {t:'Space on my sideline',ok:true,why:'Find space on your sideline, deeper than 4. No hard cut back unless we cannot get it entered.'},
+   {t:'Cut hard to the ball',why:'Only if we cannot get it entered. Otherwise find space on your sideline, deeper than 4.'},
+   {t:'Middle of the floor',why:'4 cuts through the middle. You find space on your sideline.'},
+   {t:'Under the basket',why:'Find space on your sideline, deeper than 4.'}],
+  show:[{a:[C(3,[19.6,43])]}]},
+ {id:'pb3-r-which',series:'3 Guard',view:'press',you:'4',ball:'4',pos:PB3,
+  sit:'They are in a 2-2-1 press.',
+  q:'Which press break do we run?',
+  choices:[
+   {t:'3 Guard',ok:true,why:'3 Guard is for even fronts: 2-2-1 and 2-1-2.'},
+   {t:'2 Guard',why:'2 Guard is for odd fronts like a 1-2-2. A 2-2-1 is an even front: 3 Guard.'},
+   {t:'Kansas 2',why:'Kansas 2 is a SLOB. Against a 2-2-1 press, run 3 Guard.'},
+   {t:'BLOB 8',why:'That is a baseline play. Against a 2-2-1 press, run 3 Guard.'}],
+  show:[]},
+ {id:'pb3-r-4',series:'3 Guard',view:'press',you:'4',ball:'2',pos:with_(PB3,{1:[-14,71.5],2:[14,71.5]}),ctx:[P(4,2)],
+  sit:'3 Guard. You just inbounded it to 2.',
+  q:'What do you do now?',
+  choices:[
+   {t:'Stay behind the ball',ok:true,why:'In 3 Guard, step in and stay behind the ball in the middle of the court as the reversal option.'},
+   {t:'Cut through the middle',why:'That is 2 Guard. In 3 Guard, stay behind the ball in the middle.'},
+   {t:'Run to the corner',why:'Stay behind the ball in the middle as the reversal option.'},
+   {t:'Stay out of bounds',why:'Step in and stay behind the ball in the middle.'}],
+  show:[{a:[C(4,[0.6,79],[3,87])]}]},
+ {id:'pb3-r-4rev',series:'3 Guard',view:'press',you:'4',ball:'4',pos:with_(PB3,{1:[-14,71.5],2:[14,71.5],4:[0.6,79],5:[-0.6,54.6],3:[19.6,41]}),ctx:[P(2,4)],
+  sit:'3 Guard. 2 reversed it to you.',
+  q:'What do you do?',
+  choices:[
+   {t:'Reverse it quickly',ok:true,why:'4 never holds it. Quickly reverse it on to 1.'},
+   {t:'Hold it and look',why:'Never hold it. Quickly reverse it on to 1.'},
+   {t:'Dribble up the middle',why:'Quickly reverse it on to 1.'},
+   {t:'Throw it long',why:'Quickly reverse it on to 1.'}],
+  show:[{a:[P(4,1)]}]},
+ {id:'pb3-r-5',series:'3 Guard',view:'press',you:'5',ball:'2',pos:with_(PB3,{1:[-14,71.5],2:[14,71.5]}),ctx:[P(4,2)],
+  sit:'3 Guard. 4 inbounded it to 2, on the other side from you.',
+  q:'What do you do?',
+  choices:[
+   {t:'Flash to the middle',ok:true,why:'You are opposite the ball, so flash to the middle, just below the circle. 3 slides down her sideline to give you room.'},
+   {t:'Stay on my sideline',why:'You are opposite the ball. Flash to the middle.'},
+   {t:'Cut hard to the ball',why:'Flash to the middle, just below the circle.'},
+   {t:'Go to the corner',why:'Flash to the middle, just below the circle.'}],
+  show:[{a:[C(5,[-0.6,54.6],[-11,50])]}]},
+ {id:'pb3-r-2',series:'3 Guard',view:'press',you:'2',ball:'1',pos:with_(PB3,{1:[-14,71.5],2:[14,71.5],4:[0.6,79],5:[-19.6,41],3:[0.8,54.6]}),ctx:[P(1,3)],
+  sit:'3 Guard. The ball got reversed to 1, and she hit 3 in the middle. Your sideline is open.',
+  q:'What do you do?',
+  choices:[
+   {t:'Sprint down my sideline',ok:true,why:'We hit the middle and your sideline is open: sprint down the court. 3 is looking to kick it ahead.'},
+   {t:'Stay behind the ball',why:'That is 4\u2019s job. Your sideline is open: sprint down it.'},
+   {t:'Cut to the middle',why:'3 is in the middle. Sprint down your open sideline.'},
+   {t:'Go get it back',why:'Sprint down your open sideline. 3 is looking to kick it ahead.'}],
+  show:[{a:[C(2,[20,49],[19.6,64])]}]},
  {id:'blob8n-r-5',series:'BLOB 8',view:'blob',you:'5',ball:'4',pos:BOX8,
   sit:'BLOB 8. You start on the ball-side block.',
   q:'What is your job?',
@@ -2872,6 +3027,14 @@ WHERE.push(
   q:'BLOB 2. 2 is screening the middle of the zone. Where do you go?',
   ans:[0.4,14.6],tol:3.5,why:'Step in and cut to the middle of the paint, a little higher, just past the dotted line. 3 gets it to you every time.',
   show:[{a:[C(4,[0.4,14.6],[7,7])]}]},
+ {id:'pb3-w-5',series:'3 Guard',view:'press',you:'5',ball:'2',pos:with_(PB3,{1:[-14,71.5],2:[14,71.5]}),ctx:[P(4,2)],
+  q:'3 Guard. The ball went to 2, on the other side. Where do you flash?',
+  ans:[-0.6,54.6],tol:6,why:'You are opposite the ball: flash to the middle, just below the circle.',
+  show:[{a:[C(5,[-0.6,54.6],[-11,50])]}]},
+ {id:'pb2-w-1',series:'2 Guard',view:'press',you:'1',ball:'2',pos:with_(PB2,{1:[-13,85],2:[13,85]}),ctx:[P(4,2)],
+  q:'2 Guard. 2 caught the inbound on the other side. Where do you go?',
+  ans:[-9.5,87],tol:5,why:'Slightly behind ball level, so 2 always has a passing angle back to you.',
+  show:[{a:[C(1,[-9.5,87])]}]},
  {id:'blob8n-w-1',series:'BLOB 8',view:'blob',you:'1',ball:'4',pos:with_(BOX8,{5:[6.3,8.6],3:[6.3,13.4],x5:[4.2,7.8],x3:[4.4,14.2]}),ctx:[SF(5,[6.3,8.6],[0,11]),SF(3,[6.3,13.4],[0,11])],
   q:'BLOB 8. 5 and 3 set the double screen. Where do you go?',
   ans:[20.5,9],tol:5,why:'Off the double screen, out to the ball-side wing/corner for a three.',
@@ -2886,7 +3049,7 @@ const CATS=[
       {id:'transition',title:'Transition',sub:'Primary break first, then rim runner, wings and slots',series:['Transition']}]},
     {id:'man',title:'Man Offenses',sub:'Motion and sets vs. man-to-man',groups:[
       {id:'motion',title:'Motion',sub:'Our motion offense: Splits, Low, Point and 5 Out',series:['Splits','Low','Point','5 Out']}]},  /* Motion is built but hidden until Coach reworks it: add back {id:'motion',title:'Motion',sub:'Our motion offense: Low, Point and 5 Out',series:['Rules','Low','Point','5 Out']} */
-    {id:'zone',title:'Zone Offenses',sub:'Attacking a 2-3, 1-3-1 and other zones',groups:[]}]},
+    {id:'zone',title:'Zone Offenses',sub:'Attacking a 2-3, 1-3-1 and other zones',groups:[]},{id:'pbreak',title:'Press Breaks',sub:'2 Guard vs odd fronts, 3 Guard vs even fronts',groups:[{id:'pb2',title:'2 Guard',sub:'Press break vs odd fronts (1-2-2, diamond, 1-3-1)',series:['2 Guard']},{id:'pb3',title:'3 Guard',sub:'Press break vs even fronts (2-2-1, 2-1-2)',series:['3 Guard']}]}]},
   {id:'defense',title:'Defense',sub:'Man and Zone Defenses, Presses',sections:[
     {id:'mand',title:'Man Defenses',sub:'Half court and full court man-to-man',groups:[]},  /* Built but hidden until Coach finalizes the defenses. To restore, put these back in groups: {id:'manrules',title:'Rules',sub:'The rules for all our man defenses',series:['Man Rules']}, {id:'ballscreens',title:'Ball Screen Coverages',sub:'Switch or Fire, and where our help goes',series:['Ball Screens']}, {id:'postd',title:'Post Defense',sub:'Front from the baseline side. Caught behind? Make her go middle',series:['Post D']}, {id:'m5',title:'5',sub:'All five pick up at half court',series:['5']}, {id:'m6',title:'6',sub:'5+1: one is up turning',series:['6']}, {id:'m7',title:'7',sub:'5+2: two are up turning',series:['7']}, {id:'m8',title:'8',sub:'5+3: three are up turning',series:['8']}, {id:'m9',title:'9',sub:'5+4: four are up turning',series:['9']}, {id:'m10',title:'10',sub:'5+5: all five are up turning',series:['10']} */
     {id:'zoned',title:'Zone Defenses',sub:'2-3, 1-3-1 and our jumps',groups:[]},
@@ -2894,10 +3057,10 @@ const CATS=[
   {id:'blob',title:'BLOBs',sub:'Baseline Out-of-Bounds Plays',groups:[{id:'b1',title:'BLOB 1',sub:'Zone: like BLOB 2, 1 in the playside corner',series:['BLOB 1']},{id:'b2',title:'BLOB 2',sub:'Zone: three across the free throw line, 1 in the corner',series:['BLOB 2']},{id:'b3',title:'BLOB 3',sub:'Three across: screen the middle, 2 cuts to the ball',series:['BLOB 3']},{id:'b4',title:'BLOB 4',sub:'Like 3: catch it high, throw it back to 4',series:['BLOB 4']},{id:'b5',title:'BLOB 5',sub:'Box: double screen across, enter to the corner, post up',series:['BLOB 5']},{id:'b6',title:'BLOB 6',sub:'Box: 5 pops to the corner, 3 screens for 1',series:['BLOB 6']},{id:'b7',title:'BLOB 7',sub:'Like BLOB 5, then 5 screens for 3 and rolls',series:['BLOB 7']},{id:'b8',title:'BLOB 8',sub:'Box: 5 and 3 step together, double screen for 1',series:['BLOB 8']},{id:'b9',title:'BLOB 9',sub:'Box: 2 screens for 3, then 5 screens the screener',series:['BLOB 9']},{id:'b10',title:'BLOB 10',sub:'Box, 2 inbounds: swing it, stagger for 2',series:['BLOB 10']},{id:'b11',title:'BLOB 11',sub:'Looks like 10: 2 fakes left, comes back to the right corner',series:['BLOB 11']}]}  /* BLOB 3 is final (Coach) but hidden until more BLOBs are ready: {id:'b3',title:'BLOB 3',sub:'Three across: screen the middle, 2 cuts to the ball',series:['BLOB 3']} */,
   {id:'slob',title:'SLOBs',sub:'Sideline Out-of-Bounds Plays',groups:[{id:'kansas',title:'Kansas',sub:'Get it to the corner, then the lob',series:['Kansas']},{id:'kansas2',title:'Kansas 2',sub:'Looks like Kansas, then a back screen and lob',series:['Kansas 2']}]}  /* Kansas + Kansas 2 are built but hidden until Coach finishes reviewing them: add back {id:'kansas',title:'Kansas',series:['Kansas','Kansas 2']} */
 ];
-const SERIES_SUB={Transition:'Primary break first, then rim runner, wings and slots',Rules:'The rules every play is built on, and reading the floor',Low:'Two slots, two wings, post on the block',Splits:'Post touch: Fill, Curl, Basket or Slip',Point:'Post at her elbow: Split Away and the back screen','5 Out':'Post up top: dribble to a side to split','Man Rules':'The rules for all our man defenses','Ball Screens':'Switch or Fire, and where our help goes','Post D':'Front from the baseline side. Caught behind? Make her go middle','Kansas':'Get it to the corner, then the lob','BLOB 1':'Zone: like BLOB 2, 1 in the playside corner','BLOB 2':'Zone: three across the free throw line, 1 in the corner','BLOB 3':'Three across: screen the middle, 2 cuts to the ball','BLOB 4':'Like 3: catch it high, throw it back to 4','BLOB 5':'Box: double screen across, enter to the corner, post up','BLOB 6':'Box: 5 pops to the corner, 3 screens for 1','BLOB 7':'Like BLOB 5, then 5 screens for 3 and rolls','BLOB 10':'Box, 2 inbounds: swing it, stagger for 2','BLOB 11':'Looks like 10: 2 fakes left, comes back to the right corner','BLOB 8':'Box: 5 and 3 step together, double screen for 1','BLOB 9':'Box: 2 screens for 3, then 5 screens the screener','Kansas 2':'Looks like Kansas, then a back screen and lob','5':'All five pick up at half court','6':'5+1: one is up turning','7':'5+2: two are up turning','8':'5+3: three are up turning','9':'5+4: four are up turning','10':'5+5: all five are up turning'};
+const SERIES_SUB={'3 Guard':'Press break vs even fronts (2-2-1, 2-1-2)','2 Guard':'Press break vs odd fronts (1-2-2, diamond, 1-3-1)',Transition:'Primary break first, then rim runner, wings and slots',Rules:'The rules every play is built on, and reading the floor',Low:'Two slots, two wings, post on the block',Splits:'Post touch: Fill, Curl, Basket or Slip',Point:'Post at her elbow: Split Away and the back screen','5 Out':'Post up top: dribble to a side to split','Man Rules':'The rules for all our man defenses','Ball Screens':'Switch or Fire, and where our help goes','Post D':'Front from the baseline side. Caught behind? Make her go middle','Kansas':'Get it to the corner, then the lob','BLOB 1':'Zone: like BLOB 2, 1 in the playside corner','BLOB 2':'Zone: three across the free throw line, 1 in the corner','BLOB 3':'Three across: screen the middle, 2 cuts to the ball','BLOB 4':'Like 3: catch it high, throw it back to 4','BLOB 5':'Box: double screen across, enter to the corner, post up','BLOB 6':'Box: 5 pops to the corner, 3 screens for 1','BLOB 7':'Like BLOB 5, then 5 screens for 3 and rolls','BLOB 10':'Box, 2 inbounds: swing it, stagger for 2','BLOB 11':'Looks like 10: 2 fakes left, comes back to the right corner','BLOB 8':'Box: 5 and 3 step together, double screen for 1','BLOB 9':'Box: 2 screens for 3, then 5 screens the screener','Kansas 2':'Looks like Kansas, then a back screen and lob','5':'All five pick up at half court','6':'5+1: one is up turning','7':'5+2: two are up turning','8':'5+3: three are up turning','9':'5+4: four are up turning','10':'5+5: all five are up turning'};
 const SERIES_TITLE={'Man Rules':'Man Defense Rules','Ball Screens':'Ball Screen Coverages','Post D':'Post Defense'};
 const stitle=x=>SERIES_TITLE[x]||x;
-const SERIES_RULES=Object.assign({Transition:TRANS_RULES,Rules:RULES,Low:LOW_RULES,Splits:SPLIT_RULES,Point:POINT_RULES,'5 Out':FIVE_RULES,'Man Rules':HCM_RULES,'Ball Screens':BS_RULES,'Post D':PD_RULES},NUM_RULES,KAN_RULES,BLOB_RULES);
+const SERIES_RULES=Object.assign({Transition:TRANS_RULES,Rules:RULES,Low:LOW_RULES,Splits:SPLIT_RULES,Point:POINT_RULES,'5 Out':FIVE_RULES,'Man Rules':HCM_RULES,'Ball Screens':BS_RULES,'Post D':PD_RULES},NUM_RULES,KAN_RULES,BLOB_RULES,PB_RULES);
 /* Only series listed in CATS are live: hidden ones stay out of plays, quizzes and the Daily 5. */
 const LIVE=new Set();CATS.forEach(c=>(c.sections?[].concat(...c.sections.map(x=>x.groups)):c.groups).forEach(g=>g.series.forEach(x=>LIVE.add(x))));
 for(let i=PLAYS.length-1;i>=0;i--)if(!LIVE.has(PLAYS[i].series))PLAYS.splice(i,1);
@@ -3046,7 +3209,7 @@ function playView(){
   <div class="court-wrap" id="court"></div>
   <div class="stepno" style="margin-top:12px">${done?'Done':'Step '+(i+1)+' of '+n}</div>
   <div class="dots">${p.steps.map((_,k)=>`<i class="${k<i||done?'on':''}"></i>`).join('')}</div>
-  <p class="cap" id="cap"${!done&&p.steps[i].reads?' style="min-height:0"':''}>${esc(done?p.end:p.steps[i].cap)}</p>${!done&&p.steps[i].reads?`<ol class="reads">${p.steps[i].reads.map(r=>`<li>${esc(r)}</li>`).join('')}</ol>`:''}
+  <p class="cap" id="cap"${!done&&(p.steps[i].reads||p.steps[i].list)?' style="min-height:0"':''}>${esc(done?p.end:p.steps[i].cap)}</p>${!done&&p.steps[i].reads?`<ol class="reads">${p.steps[i].reads.map(r=>`<li>${esc(r)}</li>`).join('')}</ol>`:''}${!done&&p.steps[i].list?`<ul class="reads">${p.steps[i].list.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
   <div class="ctl"><button class="btn" data-act="step-back" ${i===0?'disabled':''} aria-label="Previous step">‹ Back</button>
   <button class="btn primary" data-act="step-next">${done?'↺ Replay':i===0?'▶ Run step 1':'▶ Next'}</button>
   <button class="btn" data-act="play-all" aria-label="Play all steps">▶▶ All</button></div>
