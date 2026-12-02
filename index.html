@@ -1120,12 +1120,12 @@ PLAYS.push(
 /* ===== Motion vs Zone (Coach 12/1): same Motion; splits go around the opposite elbow, not a defender. Shown vs a 2-3. ===== */
 const ZM_Z={x4:[-9.5,6.8],x5:[0,6.2],x3:[9.5,6.8],x1:[-6.5,15.5],x2:[6.5,15.5]}; /* 2-3 zone spots (ZONE23 is defined later in the file) */
 const ZM_LOW=with_(LOW,{x1:[-13,17.5],x2:[0,20.5],x4:[-11.5,7.5],x5:[-4.4,7.2],x3:[6.5,6.8]});
-const ZM_HIGH=with_(LOW,{5:[-6.5,18.6],x1:[-6,24],x2:[4.5,21.5],x4:[-11,7.5],x5:[-2.6,10.4],x3:[8.5,7]});
+const ZM_HIGH=with_(LOW,{5:[-6.5,18.6],3:[-21.5,3],x1:[-6,24],x2:[4.5,21.5],x4:[-11,7.5],x5:[-2.6,10.4],x3:[8.5,7]});
 const ZM_RULES={
   'Motion vs Zone':[
     ['Same Motion.','Against a zone, we run our Motion.'],
     ['Point and 5 Out work too.','We can still get into Point and 5 Out spacing. It works well against a zone.'],
-    ['Post finds room.','The post has complete freedom to find room in the middle of the zone, low or high.'],
+    ['Post finds room.','The post has freedom to find room in the middle of the zone. With two guards and two wings up high, there is not much room up top, so look low. Once cutters have gone through to the corners, there is more room up top: flash to the high post.'],
     ['Same guard cuts.','Slot to slot: interchange away. Pass to a wing or corner: cut through to the other side.'],
     ['Split around the opposite elbow.','Against a zone, we split around the opposite elbow, not a defender. Post catches it on the left side, low or high: split around the right elbow. Post on the right side: split around the left elbow.'],
     ['Same finish.','One basket cutter and one filler. The cutter fills out to the corner opposite the post.']]
@@ -1133,12 +1133,13 @@ const ZM_RULES={
 PLAYS.push(
  {id:'zm-cuts',series:'Motion vs Zone',title:'Guard Cuts',sub:'Same rules: slot to slot interchange away, pass to the wing cut through',start:with_(LOW,ZM_Z),ball:'1',
   steps:[
-   {cap:'Motion against a 2-3. The post has complete freedom to find room in the middle of the zone, low or high.',a:[C(5,[-1,12.5],[-5,11])]},
+   {cap:'Motion against a 2-3. With two guards and two wings up high, there is not much room up top, so the post finds room low in the middle of the zone.',a:[C(5,[-2.4,8.4],[-5,9])]},
    {cap:'Slot to slot: 1 passes to 2.',a:[P(1,2)]},
    {cap:'Slot to slot means interchange away: 1 and 3 swap spots.',a:[C(1,SP.lw,[-15,24]),C(3,SP.ls,[-13,20])]},
    {cap:'2 passes to the wing.',a:[P(2,4)]},
-   {cap:'Pass to a wing or corner means cut through to the other side. 2 cuts through and fills out to the other side, and 3 slides over to fill the slot.',a:[C(2,SP.lc,[0,9]),C(3,SP.rs,[0,27.5])]}
-  ],end:'Same guard rules as Motion: slot to slot, interchange away. Pass to a wing or corner, cut through to the other side. The post finds room in the middle of the zone.'},
+   {cap:'Pass to a wing or corner means cut through to the other side. 2 cuts through and fills out to the other side, and 3 slides over to fill the slot.',a:[C(2,SP.lc,[0,9]),C(3,SP.rs,[0,27.5])]},
+   {cap:'Now a cutter is in the corner, so there is more room up top. The post can flash to the high post.',a:[C(5,[-1,17],[-4,13])]}
+  ],end:'Same guard rules as Motion: slot to slot, interchange away. Pass to a wing or corner, cut through to the other side. The post looks low until cutters reach the corners, then flashes high.'},
  {id:'zm-low',series:'Motion vs Zone',title:'Low Post Touch',sub:'Post catches it low on the left: split around the right elbow',start:ZM_LOW,ball:'3',
   steps:[
    {cap:'Motion against a 2-3. 3 feeds the post on the left block.',a:[P(3,5),C('x5',[-5,9.6]),C('x4',[-10.5,9.6])]},
@@ -1148,7 +1149,7 @@ PLAYS.push(
   ],end:'Post touch low on the left: split around the right elbow. One cutter, one filler.'},
  {id:'zm-high',series:'Motion vs Zone',title:'High Post Touch',sub:'Post catches it high on the left: split around the right elbow',start:ZM_HIGH,ball:'1',
   steps:[
-   {cap:'Motion against a 2-3. 1 hits the post at the left elbow.',a:[P(1,5),C('x5',[-4,13.4])]},
+   {cap:'Motion against a 2-3. A cutter (3) has already gone through to the corner, so there is room up top. The post flashes high, and 1 hits her at the left elbow.',a:[P(1,5),C('x5',[-4,13.4])]},
    {cap:'Post on the left side, high or low, so the split is around the right elbow: 1 goes over to the right elbow.',a:[C(1,[5.6,20.4],[0,25])]},
    {cap:'One basket cutter, one filler: 2 cuts off the elbow to the rim, and 1 fills back up to the Point.',a:[C(2,[2,9],[6.5,16]),C(1,SP.top,[4,25])]},
    {cap:'2 fills out to the corner opposite the post.',a:[C(2,SP.rc,[9,4])]}
@@ -2988,14 +2989,23 @@ READS.push(
    {t:'Go get it back',why:'Sprint down your open sideline. 3 is looking to kick it ahead.'}],
   show:[{a:[C(2,[20,49],[19.6,64])]}]},
  {id:'zm-r-post',series:'Motion vs Zone',you:'5',ball:'1',pos:with_(LOW,ZM_Z),
-  sit:'Zone offense. You are the post.',
-  q:'Where do you go?',
+  sit:'Zone offense. Two guards and two wings are all up high. You are the post.',
+  q:'Where do you find room?',
   choices:[
-   {t:'Find room in the middle, low or high',ok:true,why:'You have complete freedom to find room in the middle of the zone, low or high.'},
-   {t:'Go out to the wing',why:'Stay inside the zone. Find room in the middle, low or high.'},
-   {t:'Pop out to the corner',why:'Stay inside the zone. Find room in the middle, low or high.'},
-   {t:'Screen the top defender',why:'Find room in the middle of the zone, low or high.'}],
-  show:[{a:[C(5,[-1,12.5],[-5,11])]}]},
+   {t:'Low, in the middle',ok:true,why:'With four up high, there is not much room up top. Find room low in the middle of the zone.'},
+   {t:'Flash to the high post',why:'Not yet. With four up high there is not much room up top. Flash high once cutters are in the corners.'},
+   {t:'Pop out to the corner',why:'Stay inside the zone. Find room low in the middle.'},
+   {t:'Go out to the wing',why:'Stay inside the zone. Find room low in the middle.'}],
+  show:[{a:[C(5,[-2.4,8.4],[-5,9])]}]},
+ {id:'zm-r-posthigh',series:'Motion vs Zone',you:'5',ball:'1',pos:with_(LOW,ZM_Z,{5:[-2.4,8.4],3:[-21.5,3],4:[21.5,3]}),
+  sit:'Zone offense. Cutters have gone through and ended up in both corners. You are the post, low.',
+  q:'Where do you look for room now?',
+  choices:[
+   {t:'Flash to the high post',ok:true,why:'With cutters in the corners, there is more room up top. Flash to the high post.'},
+   {t:'Stay low',why:'The corners are filled, so there is room up top now. Flash to the high post.'},
+   {t:'Pop out to the corner',why:'The corners are filled. Flash to the high post.'},
+   {t:'Go out to the wing',why:'Stay inside the zone. Flash to the high post.'}],
+  show:[{a:[C(5,[-1,17],[-4,13])]}]},
  {id:'zm-r-slot',series:'Motion vs Zone',you:'1',ball:'2',pos:with_(LOW,ZM_Z),ctx:[P(1,2)],
   sit:'Zone offense. You just passed slot to slot.',
   q:'What do you do?',
