@@ -3216,7 +3216,10 @@ function render(keepScroll){
   $('#view').querySelector('.court-wrap');
   if(!keepScroll)window.scrollTo(0,0);
 }
-function go(nav){stopAnim();ui.nav=nav;render();}
+function go(nav){stopAnim();const prev=ui.nav;ui.nav=nav;render();
+  if(nav&&nav.view==='series'&&!(prev&&prev.view==='play'))logEvent('other','rules:'+nav.series,nav.series,null); /* coach-only usage */
+}
+function logVisit(){const d=new Date(),day=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(store.player&&store.lastVisit!==day){store.lastVisit=day;save();logEvent('other','visit','',null);}} /* coach-only usage: once per day */
 
 /* ---------- progress ---------- */
 function seriesStats(s){
@@ -3632,7 +3635,7 @@ document.addEventListener('click',e=>{
   else if(act==='open-grp'){const g=allGroups(CATS.find(c=>c.id===ui.nav.cat)).find(x=>x.id===k);
     if(g&&g.series.length===1)go({view:'series',series:g.series[0]});else go({view:'grp',cat:ui.nav.cat,sec:ui.nav.sec,grp:k});}
   else if(act==='open-series'){go({view:'series',series:k});}
-  else if(act==='open-play'){ui.play=b.dataset.id;ui.step=0;go({view:'play'});}
+  else if(act==='open-play'){ui.play=b.dataset.id;ui.step=0;go({view:'play'});const pp=curPlay();if(pp)logEvent('other','open:'+pp.id,pp.series,null);}
   else if(act==='step-back'){stopAnim();ui.step=Math.max(0,ui.step-1);render();}
   else if(act==='step-next'||act==='play-all'){
     const p=curPlay();stopAnim();
@@ -3641,7 +3644,7 @@ document.addEventListener('click',e=>{
       const st=stateAt(p,ui.step);
       animateStep(st,p.steps[ui.step],f=>drawPlay(f),()=>{
         ui.step++;
-        if(ui.step>=p.steps.length)markViewed(p);
+        if(ui.step>=p.steps.length){markViewed(p);logEvent('other','done:'+p.id,p.series,null);}
         const keep=ui.play;render(true);
         if(act==='play-all'&&keep===ui.play&&ui.step<p.steps.length)setTimeout(()=>{if(ui.play===keep&&ui.nav.view==='play')runOne();},500);
       });
@@ -3672,7 +3675,7 @@ document.addEventListener('click',e=>{
     stopAnim();const q=ui.q;q.i++;q.answered=false;q.choice=null;q.guess=null;q.order=null;q.ok=null;
     if(q.i>=q.items.length)q.done=true;render();
   }
-  else if(act==='si-yes'){store.player=signin.found;signin.found=null;signin.msg='';store.board=null;store.tab='home';ui.nav={view:'home'};save();render();}
+  else if(act==='si-yes'){store.player=signin.found;signin.found=null;signin.msg='';store.board=null;store.tab='home';ui.nav={view:'home'};save();render();logVisit();}
   else if(act==='si-no'){signin.found=null;signin.msg='';render();}
   else if(act==='switch'){
     if(confirm("Switch player? This phone's progress will be cleared. Your answers are already saved to the team board.")){
@@ -3689,6 +3692,7 @@ document.addEventListener('click',e=>{
 });
 
 render();
+logVisit();document.addEventListener('visibilitychange',()=>{if(!document.hidden)logVisit();});
 flush();
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
