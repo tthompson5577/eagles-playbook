@@ -3558,7 +3558,7 @@ async function loadBoard(force){
   if(!force&&store.board&&Date.now()-store.board.at<60000)return;
   boardBusy=true;
   try{const r=await apiGet({action:'board',who:store.player.login});
-    if(r.ok){store.board={at:Date.now(),week:r.week,players:r.players,focus:r.focus||''};save();boardBusy=false;if(!ui.coach&&(store.tab==='team'||(store.tab==='home'&&ui.nav.view==='home')))render(true);return;}
+    if(r.ok){store.board={at:Date.now(),week:r.week,players:r.players,focus:r.focus||'',coach:!!r.coach,items:r.items||null};save();boardBusy=false;if(!ui.coach&&(store.tab==='team'||(store.tab==='home'&&ui.nav.view==='home')))render(true);return;}
   }catch(e){}
   boardBusy=false;
 }
@@ -3588,6 +3588,7 @@ function teamView(){
     if(store.player){
       const pend=store.outbox.length;
       out+=`<div class="card row" style="gap:12px">${avatar({wnba:store.player.login,photo:store.player.photo},52)}<div style="flex:1;min-width:0"><div class="t">${esc(store.player.name)}</div><div class="muted small">Playing as ${esc(store.player.login)}</div>${pend?`<div class="small" style="color:var(--warn)">${pend} answer${pend>1?'s':''} will send when you have signal</div>`:''}</div><button class="link" data-act="switch">Switch</button></div>`;
+      if(store.board&&store.board.coach&&store.board.items)out+=coachCards(store.board);
       out+=boardHtml();
     }else out+=`<div class="card"><h3>Join the team board</h3><p class="muted" style="margin:6px 0 12px">Sign in with your WNBA player to show up on the reps board and earn badges.</p><button class="btn primary" data-act="si-start">Sign in</button></div>`;
   }
@@ -3622,13 +3623,8 @@ async function loadCoach(){
   }catch(e){ui.coachErr='Couldn\'t reach the sheet. Check your signal.';}
   ui.coachBusy=false;render(true);
 }
-function coachView(){
-  let out=`<button class="back" data-act="coach-close">‹ Team</button><h2 style="margin-bottom:10px">Coach view</h2>`;
-  if(!store.coachKey)return out+`<div class="card"><p class="muted" style="margin:0 0 10px">Enter the coach key from the Settings tab of your tracker sheet.</p>
-    <form data-form="coachkey"><input class="inp" name="key" inputmode="numeric" autocomplete="off" placeholder="Coach key" required><button class="btn primary block" type="submit" style="margin-top:10px">Open</button></form>
-    ${ui.coachErr?`<p class="err">${esc(ui.coachErr)}</p>`:''}</div>`;
-  const d=ui.coachData;
-  if(!d)return out+`<p class="muted">${ui.coachBusy?'Loading…':esc(ui.coachErr||'')}</p>`;
+function coachCards(d){
+  let out='';
   const ps=d.players.slice().sort((a,c)=>c.reps-a.reps||c.total-a.total||a.name.localeCompare(c.name));
   const on=ps.filter(p=>p.reps>0).length;
   out+=`<div class="card"><div class="row spread"><h3>This week</h3><span class="muted small">since Mon ${parseLocalDate(d.week)}</span></div>
@@ -3649,7 +3645,17 @@ function coachView(){
   const all=READS.concat(WHERE),miss=Object.keys(d.items).map(id=>({id,it:d.items[id],q:all.find(x=>x.id===id)})).filter(x=>x.q&&x.it.tries>=3)
     .sort((a,c)=>c.it.wrong/c.it.tries-a.it.wrong/a.it.tries).slice(0,8);
   out+=`<div class="card"><h3>Most-missed questions</h3><p class="muted small" style="margin:4px 0 10px">Every try counts; shows questions with 3+ tries. Re-teach these at practice.</p>
-    ${miss.length?`<ol class="rules">${miss.map(x=>`<li><b>${Math.round(x.it.wrong/x.it.tries*100)}% missed</b> <span class="muted small">(${x.it.tries} tries · ${esc(stitle(x.q.series))})</span><br>${esc(x.q.sit?x.q.sit+' ':'')}${esc(x.q.q)}</li>`).join('')}</ol>`:'<p class="muted">Not enough answers yet.</p>'}</div>
+    ${miss.length?`<ol class="rules">${miss.map(x=>`<li><b>${Math.round(x.it.wrong/x.it.tries*100)}% missed</b> <span class="muted small">(${x.it.tries} tries · ${esc(stitle(x.q.series))})</span><br>${esc(x.q.sit?x.q.sit+' ':'')}${esc(x.q.q)}</li>`).join('')}</ol>`:'<p class="muted">Not enough answers yet.</p>'}</div>`;
+  return out;
+}
+function coachView(){
+  let out=`<button class="back" data-act="coach-close">‹ Team</button><h2 style="margin-bottom:10px">Coach view</h2>`;
+  if(!store.coachKey)return out+`<div class="card"><p class="muted" style="margin:0 0 10px">Enter the coach key from the Settings tab of your tracker sheet.</p>
+    <form data-form="coachkey"><input class="inp" name="key" inputmode="numeric" autocomplete="off" placeholder="Coach key" required><button class="btn primary block" type="submit" style="margin-top:10px">Open</button></form>
+    ${ui.coachErr?`<p class="err">${esc(ui.coachErr)}</p>`:''}</div>`;
+  const d=ui.coachData;
+  if(!d)return out+`<p class="muted">${ui.coachBusy?'Loading…':esc(ui.coachErr||'')}</p>`;
+  out+=coachCards(d)+`
   <div class="row"><button class="btn" data-act="coach-refresh">↻ Refresh</button><button class="link" data-act="coach-forget" style="margin-left:auto">Forget coach key</button></div>`;
   return out;
 }
