@@ -3673,7 +3673,7 @@ function ring(p){return `<span class="ring" style="--p:${p}"><span>${p}%</span><
 /* ---------- home ---------- */
 function myRank(){
   const b=store.board;if(!b||!store.player)return null;
-  const act=b.players.filter(p=>p.reps>0).sort((a,c)=>c.reps-a.reps);
+  const act=b.players.filter(p=>p.reps>0&&!p.coach).sort((a,c)=>c.reps-a.reps);
   const i=act.findIndex(isMe);
   return i<0?{reps:0}:{rank:i+1,reps:act[i].reps};
 }
@@ -3971,7 +3971,7 @@ async function loadBoard(force){
 function boardHtml(){
   const b=store.board;
   if(!b)return `<div class="card"><h3>This week's reps</h3><p class="muted" style="margin:6px 0 0">${navigator.onLine===false?'Connect to see the team board.':'Loading the team board…'}</p></div>`;
-  const ps=b.players.slice(),active=ps.filter(p=>p.reps>0).sort((a,c)=>c.reps-a.reps||a.name.localeCompare(c.name)),max=active.length?active[0].reps:1;
+  const ps=b.players.filter(p=>!p.coach),active=ps.filter(p=>p.reps>0).sort((a,c)=>c.reps-a.reps||a.name.localeCompare(c.name)),max=active.length?active[0].reps:1;
   const idle=ps.length-active.length;
   let out=`<div class="card"><div class="row spread"><h3>This week's reps</h3><span class="muted small">since Mon ${parseLocalDate(b.week)}</span></div>
     <p class="muted small" style="margin:4px 0 10px">Every quiz answer is a rep. Resets every Monday.</p>`;
@@ -4031,24 +4031,34 @@ async function loadCoach(){
 }
 function coachCards(d){
   let out='';
-  const ps=d.players.slice().sort((a,c)=>c.reps-a.reps||c.total-a.total||a.name.localeCompare(c.name));
+  const srt=a=>a.sort((a,c)=>c.reps-a.reps||c.total-a.total||a.name.localeCompare(c.name));
+  const ps=srt(d.players.filter(p=>!p.coach)),cs=srt(d.players.filter(p=>p.coach));  /* coaches: shown to Coach, never on the players' board */
   const on=ps.filter(p=>p.reps>0).length;
   out+=`<div class="card"><div class="row spread"><h3>This week</h3><span class="muted small">since Mon ${parseLocalDate(d.week)}</span></div>
     <p style="margin:6px 0 10px"><b>${on} of ${ps.length}</b> players have practiced this week.</p>
     <div class="tbl"><table><thead><tr><th>Player</th><th>Week</th><th>All</th><th>Last on</th><th>Badges</th></tr></thead><tbody>
     ${ps.map(p=>{const n=unitsDone({plays:p.plays||[],last:p.last||{}});
       return `<tr><td><b>${esc(p.name)}</b><br><span class="muted small">${esc(p.wnba)}</span></td><td>${p.reps}</td><td>${p.total}</td><td class="small">${p.lastActive?parseLocalDate(p.lastActive):'<span class="muted">never</span>'}</td><td>${n}/${BADGE_UNITS.length}</td></tr>`;}).join('')}
+    ${cs.length?`<tr><td colspan="5" class="muted small" style="padding-top:12px"><b>Coaches</b></td></tr>`+cs.map(p=>{const n=unitsDone({plays:p.plays||[],last:p.last||{}});
+      return `<tr><td><b>${esc(p.name)}</b> <span class="muted small">(coach)</span><br><span class="muted small">${esc(p.wnba)}</span></td><td>${p.reps}</td><td>${p.total}</td><td class="small">${p.lastActive?parseLocalDate(p.lastActive):'<span class="muted">never</span>'}</td><td>${n}/${BADGE_UNITS.length}</td></tr>`;}).join(''):''}
     </tbody></table></div></div>`;
   {const wk=ui.usageWk||'week',has=ps.some(p=>p.usage);
-    const rows=ps.map(p=>({p,u:(p.usage||{})[wk]||{days:0,visits:0,opened:0,done:0,rules:0,q:0,ok:0}}))
-      .filter(x=>x.u.days>0).sort((a,c)=>c.u.days-a.u.days||(c.u.q+c.u.opened+c.u.rules)-(a.u.q+a.u.opened+a.u.rules));
+    const rows=ps.concat(cs).map(p=>({p,u:(p.usage||{})[wk]||{days:0,visits:0,opened:0,done:0,rules:0,q:0,ok:0}}))
+      .filter(x=>x.u.days>0).sort((a,c)=>(a.p.coach?1:0)-(c.p.coach?1:0)||c.u.days-a.u.days||(c.u.q+c.u.opened+c.u.rules)-(a.u.q+a.u.opened+a.u.rules));
     const none=ps.filter(p=>!rows.some(x=>x.p===p)).map(p=>p.name);
     out+=`<div class="card"><div class="row spread"><h3>Who's using the app</h3><span><button class="btn ${wk==='week'?'primary':''}" data-act="usage-wk" data-k="week" style="padding:4px 10px">This week</button> <button class="btn ${wk==='prev'?'primary':''}" data-act="usage-wk" data-k="prev" style="padding:4px 10px">Last week</button></span></div>
       ${!has?`<p class="muted small" style="margin:8px 0 0">Update the tracker script (Apps Script) to see this.</p>`:`<p class="muted small" style="margin:6px 0 10px">Only you see this. Visits, plays and rules cards are counted from Dec 1 on.</p>
       <div class="tbl"><table><thead><tr><th>Player</th><th>Days</th><th>Visits</th><th>Plays opened</th><th>Watched to end</th><th>Rules cards</th><th>Quiz</th></tr></thead><tbody>
-      ${rows.map(x=>`<tr><td><b>${esc(x.p.name)}</b></td><td>${x.u.days}</td><td>${x.u.visits}</td><td>${x.u.opened}</td><td>${x.u.done}</td><td>${x.u.rules}</td><td>${x.u.q?x.u.ok+'/'+x.u.q:'0'}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Nobody yet.</td></tr>'}
+      ${rows.map(x=>`<tr><td><b>${esc(x.p.name)}</b>${x.p.coach?' <span class="muted small">(coach)</span>':''}</td><td>${x.u.days}</td><td>${x.u.visits}</td><td>${x.u.opened}</td><td>${x.u.done}</td><td>${x.u.rules}</td><td>${x.u.q?x.u.ok+'/'+x.u.q:'0'}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Nobody yet.</td></tr>'}
       </tbody></table></div>${none.length?`<p class="small" style="margin:10px 0 0"><b>No activity:</b> <span class="muted">${esc(none.join(', '))}</span></p>`:''}`}</div>`;}
-  const all=READS.concat(WHERE),miss=Object.keys(d.items).map(id=>({id,it:d.items[id],q:all.find(x=>x.id===id)})).filter(x=>x.q&&x.it.tries>=3)
+  const all=READS.concat(WHERE);
+  /* Coach 12/3: questions each coach got wrong on their last try, to check the answer key */
+  if(cs.length){const cm=cs.map(p=>({p,ids:Object.keys(p.last||{}).filter(id=>p.last[id]===0).map(id=>all.find(x=>x.id===id)).filter(Boolean)}));
+    out+=`<div class="card"><h3>Coaches' missed questions</h3><p class="muted small" style="margin:4px 0 10px">Questions a coach got wrong on their last try. Check the app's answer is right.</p>
+      ${cm.map(x=>`<p style="margin:10px 0 4px"><b>${esc(x.p.name)}</b> <span class="muted small">${x.ids.length?x.ids.length+' missed':'none missed'}</span></p>`
+        +(x.ids.length?`<ol class="rules">${x.ids.map(q=>{const r=q.choices?q.choices.find(c=>c.ok):null;
+          return `<li><span class="muted small">${esc(stitle(q.series))}</span><br>${esc(q.sit?q.sit+' ':'')}${esc(q.q)}<br><span class="small"><b>App's answer:</b> ${r?esc(r.t):'the spot shown in the quiz'}</span></li>`;}).join('')}</ol>`:'')).join('')}</div>`;}
+  const miss=Object.keys(d.items).map(id=>({id,it:d.items[id],q:all.find(x=>x.id===id)})).filter(x=>x.q&&x.it.tries>=3)
     .sort((a,c)=>c.it.wrong/c.it.tries-a.it.wrong/a.it.tries).slice(0,8);
   out+=`<div class="card"><h3>Most-missed questions</h3><p class="muted small" style="margin:4px 0 10px">Every try counts; shows questions with 3+ tries. Re-teach these at practice.</p>
     ${miss.length?`<ol class="rules">${miss.map(x=>`<li><b>${Math.round(x.it.wrong/x.it.tries*100)}% missed</b> <span class="muted small">(${x.it.tries} tries · ${esc(stitle(x.q.series))})</span><br>${esc(x.q.sit?x.q.sit+' ':'')}${esc(x.q.q)}</li>`).join('')}</ol>`:'<p class="muted">Not enough answers yet.</p>'}</div>`;
