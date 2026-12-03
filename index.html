@@ -677,6 +677,13 @@ PLAYS.push(
     hc.sort((x,y)=>opp[guard[x]][0]-opp[guard[y]][0]).forEach((p,i)=>{start[p]=[r1((i-(hc.length-1)/2)*9),45];});
     const list=up.length===5?'all five of us':lst(up);
 
+    if(cfg.act){
+      const s1=n+' = 5+'+k+': '+WORD[n]+' up turning. In this example Coach has '+list+' up turning. '+cfg.look+' '
+        +(hc.length?'Waiting at half court: '+lst(hc.slice().sort())+'. ':'')+DENYTXT[k-1]+(k===4?' 5 has the player furthest up the floor.':'');
+      PLAYS.push({id:cfg.id,series:String(n),title:cfg.title,sub:cfg.sub,view:'full94',start,ball:'o1',steps:cfg.act({k,up,wait,start,guard,mode,cfg,s1}),
+        end:'We switch everything: the closest one to the ball takes her. Their first look is the cutter at half court, then the reversal to the far side. Beat on the dribble or a pass ahead? Sprint and get a tip from behind.'});
+      return;
+    }
     const at=Object.assign({},start),c=rec[0];
     const s2=[P('o1',c),C('o1',IN2,[INB[0]-1,INB[1]-5])];at.o1=IN2;
     const gc=up.find(p=>guard[p]===c);
@@ -753,14 +760,110 @@ PLAYS.push(
     build(n,{id:'upturn-'+n,title:n+': Up Turning',sub:'5+'+k+': '+WORD[n]+' up turning',opp,
       look:'They have the inbounder and '+NUM[Math.min(k,4)]+' back'+(k<4?'; the rest are already past half court, and our other players are with them.':'.')});
   }
+  /* 1-4 Across (Coach 12/2). cfg.side 1 = entry to the left sideline, -1 = right (mirror). cfg.opt 'cut' = hit the middle cutter,
+     'rev' = reverse to the inbounder and quickly to the one who cut away. */
+  function acrossAct(X){
+    const {k,up,wait,start,guard,mode,cfg,s1}=X,sd=cfg.side,f=q=>[r1(q[0]*sd),q[1]],SIDE=sd>0?'left':'right';
+    const E=sd>0?'o2':'o5',M=sd>0?'o4':'o3',L=sd>0?'o5':'o2',A=sd>0?'o3':'o4';
+    const at=Object.assign({},start),g=Object.assign({},guard);
+    function spot(p,ball){const o=g[p],m=at[o];
+      if(o===ball)return onBall(m);
+      if(m[1]<=(up.includes(p)?HALF:HALF+4))return [r1(m[0]*0.9),r1(m[1]-3.5)];
+      if(!up.includes(p))return [r1(cl(m[0]*0.6)),45];
+      if(mode[p]==='deep')return [r1(m[0]-2*Math.sign(m[0]||1)),r1(m[1]-6)];
+      if(mode[p]==='deny')return deny(m,at[ball]);
+      return onBall(m);}
+    let note='';
+    function move(ball){const acts=[];note='';
+      /* a cutter runs to half court: the one waiting there switches onto her, and the up turner stays up and takes the waiter's player */
+      up.forEach(p=>{const o=g[p];if(o===ball||at[o][1]>HALF+4||at[o][1]<HALF-8)return;
+        const w=wait.filter(q=>{const m=g[q];return m!==ball&&at[m][1]>HALF+4;}).sort((x,y)=>dist(at[x],at[o])-dist(at[y],at[o]))[0];
+        if(!w)return;g[p]=g[w];g[w]=o;note+=' The cutter runs right at '+w+', waiting at half court, so '+w+' switches onto her and '+p+' stays up.';});
+      const T={};NAMES.forEach(p=>T[p]=spot(p,ball));
+      const where=q=>T[q]||at[q];
+      NAMES.forEach(p=>{const t=T[p];
+        for(let i=0;i<6&&Object.keys(at).some(q=>q!==p&&q!==g[p]&&dist(where(q),t)<2.2);i++)t[0]=r1(t[0]+(t[0]<=0?-1.5:1.5));
+        if(dist(t,at[p])>0.5)acts.push(C(p,t));});
+      NAMES.forEach(p=>at[p]=T[p]);
+      return acts;}
+    function swap(R){
+      const order=up.slice().sort((x,y)=>dist(at[x],at[R])-dist(at[y],at[R]));
+      const pool=up.map(p=>g[p]).concat([R]).filter((o,i,a)=>a.indexOf(o)===i);
+      const ng={},taken={};ng[order[0]]=R;taken[R]=1;
+      order.slice(1).forEach(p=>{const o=pool.filter(o=>!taken[o]).sort((u,v)=>dist(at[p],at[u])-dist(at[p],at[v]))[0];ng[p]=o;taken[o]=1;});
+      const free=pool.filter(o=>!taken[o]),had=g[order[0]]===R;
+      const sw=order.slice(1).filter(p=>ng[p]!==g[p]).sort(),st=order.slice(1).filter(p=>ng[p]===g[p]).sort();
+      const w=wait.find(q=>g[q]===R);
+      order.forEach(p=>g[p]=ng[p]);
+      if(free.length&&w)g[w]=free[0];
+      let cap=had?'The closest one to the ball takes her. That is '+order[0]+', who was already on her.':'The closest one to the ball takes her: '+order[0]+' switches onto the ball.';
+      if(sw.length)cap+=' '+lst(sw)+(sw.length>1?' switch':' switches')+' to whoever is closest.';
+      if(st.length)cap+=' '+lst(st)+(st.length>1?' stay':' stays')+' with '+(st.length>1?'their':'her')+' player.';
+      if(free.length&&w)cap+=' '+w+', back at half court, picks up the one '+order[0]+' left.';
+      return {cap,acts:move(R)};}
+    const steps=[{cap:s1,a:[]}];
+    const IN2=[0,87],EC=f([-16,83]);
+    let a=[P('o1',E),C(E,EC),C('o1',IN2,[-2,92])];at[E]=EC;at.o1=IN2;
+    steps.push({cap:'They enter it to the '+SIDE+' sideline player. The inbounder steps in behind the ball.',a});
+    let sw=swap(E);
+    steps.push({cap:'It is a switching defense. '+sw.cap+(wait.length&&k<4?' Everyone back at half court: eyes up, and be ready to switch too.':''),a:sw.acts});
+    const MC=f([-19,50]),LC=[0,19],AC=f([19,77]);
+    a=[C(M,MC,f([-1,68])),C(L,LC,f([20,40])),C(A,AC,f([6,82]))];at[M]=MC;at[L]=LC;at[A]=AC;
+    a=a.concat(move(E));
+    steps.push({cap:'As soon as it is in, they move: one cuts through the middle to the '+SIDE+' sideline at half court, the far sideline player clears all the way down to their free-throw line, and the other cuts away to the far side. Stay with your player and run with her.'+note,a});
+    let bh,BEAT;
+    if(cfg.opt==='cut'){
+      steps.push({cap:'Their first look: she hits the cutter at half court.',a:[P(E,M)]});
+      sw=swap(M);steps.push({cap:sw.cap,a:sw.acts});bh=M;BEAT=f([-15,36]);
+    }else{
+      steps.push({cap:'The cutter is covered, so she reverses it back to the inbounder.',a:[P(E,'o1')]});
+      sw=swap('o1');steps.push({cap:sw.cap,a:sw.acts});
+      steps.push({cap:'And quickly to the one who cut away, on the far side.',a:[P('o1',A)]});
+      sw=swap(A);steps.push({cap:sw.cap,a:sw.acts});
+      /* Coach: on the reversal, the first ball handler cuts through the middle to the far side at half court; the half court
+         cutter rotates back to about where she was; then it is reversed back (through the inbounder) and the passer cuts through. */
+      const EH=f([16,50]),MB=f([-16,81]);
+      a=[C(E,EH,f([-1,70])),C(M,MB,f([-20,66]))];at[E]=EH;at[M]=MB;a=a.concat(move(A));
+      steps.push({cap:'It keeps going. The one who caught the entry cuts through the middle to the far side at half court, and the half court cutter rotates back to about where the entry was. Stay with your player.'+note,a});
+      steps.push({cap:'She reverses it back to the inbounder.',a:[P(A,'o1')]});
+      sw=swap('o1');steps.push({cap:sw.cap,a:sw.acts});
+      steps.push({cap:'And quickly back to the '+SIDE+' side.',a:[P('o1',M)]});
+      sw=swap(M);steps.push({cap:sw.cap,a:sw.acts});
+      /* Coach: hit that cutter in the middle, and she dribbles to the wing */
+      const AH=f([-3,63]);
+      a=[C(A,AH,f([2,70]))];at[A]=AH;a=a.concat(move(M));
+      steps.push({cap:'The one who reversed it cuts through the middle. Run with her.'+note,a});
+      steps.push({cap:'She hits the cutter in the middle.',a:[P(M,A)]});
+      sw=swap(A);steps.push({cap:sw.cap,a:sw.acts});
+      const bp=up.find(p=>g[p]===A)||NAMES.find(p=>g[p]===A),WING=f([-15,24]);
+      a=[D(A,WING),C(bp,[r1(WING[0]+1.5*sd),r1(WING[1]+3)],f([-6,44]))];at[A]=WING;at[bp]=[r1(WING[0]+1.5*sd),r1(WING[1]+3)];
+      const back=up.filter(p=>p!==bp&&at[p][1]>HALF).sort((x,y)=>at[x][0]-at[y][0]);
+      back.forEach((p,i)=>{const q=at[p],to=[r1(q[0]*0.5+(i-(back.length-1)/2)*5),r1(Math.max(30,q[1]-22))];
+        for(let t=0;t<8&&Object.keys(at).some(k=>k!==p&&dist(at[k],to)<3.5);t++)to[0]=r1(to[0]+(to[0]<=0?-3.5:3.5));a.push(C(p,to));at[p]=to;});
+      steps.push({cap:'She dribbles up to the '+SIDE+' wing. '+bp+' stays on her and pressures from behind, looking for a tip. '+(back.length?'Everyone else sprints back. ':'')+'Once they are in the half court, it is our man rules.',a});
+      return steps;
+    }
+    const ballP=up.find(p=>g[p]===bh)||NAMES.find(p=>g[p]===bh);
+    const sg=Math.sign(BEAT[0]||1),chase=[r1(BEAT[0]-1.5*sg),r1(BEAT[1]+3)];
+    a=[D(bh,BEAT),C(ballP,chase)];at[bh]=BEAT;at[ballP]=chase;
+    steps.push({cap:'She beats us with the dribble. Do not quit on it: '+ballP+' sprints after her and tries to tip it from behind.',a});
+    a=[P(bh,L)];
+    const runB=up.filter(p=>g[p]!==L&&at[p][1]>at[L][1]+8).sort((x,y)=>at[x][0]-at[y][0]);
+    runB.forEach((p,i)=>{const q=at[p],to=[r1(q[0]*0.6+at[L][0]*0.4+(i-(runB.length-1)/2)*4),r1(Math.max(at[L][1]+6,q[1]-16))];
+      for(let t=0;t<8&&Object.keys(at).some(k=>k!==p&&dist(at[k],to)<3.5);t++)to[0]=r1(to[0]+(to[0]<=0?-3.5:3.5));a.push(C(p,to));at[p]=to;});
+    steps.push({cap:'She throws it ahead to the one who cleared deep. '+(runB.length>1?'Every up turner sprints back':'Sprint back')+', looking for a tip from behind. Once they are in the half court, it is our man rules.',a});
+    return steps;
+  }
   /* 7-10 vs. 1-4 Across and vs. a 3 Guard look (Coach 12/2: better spacing and movement than the diamond) */
   const LOOKS={
     across:{name:'1-4 Across',sub:'Inbounder + four across',opp:{o1:[-3,96],o2:[-19,77],o3:[-6,78],o4:[6,78],o5:[19,77]},
-      look:'They line up 1-4: the inbounder and four across near their free-throw line.'},
+      look:'They line up 1-4: the inbounder and four across near their free-throw line. The entry goes to a sideline player.',
+      act:acrossAct,plan:{7:[1,'rev'],8:[-1,'cut'],9:[1,'cut'],10:[-1,'rev']}},
     g3:{name:'3 Guard',sub:'Like our 3 Guard: two guards getting open, two at half court',opp:{o1:[3,95.8],o2:[-13,72],o3:[13,72],o4:[-17,50],o5:[17,50]},
       look:'They line up like our 3 Guard: the inbounder, two guards getting open at the elbows, and two players at half court, one on each side.'}};
   Object.keys(LOOKS).forEach(key=>{const L=LOOKS[key];
-    for(let n=7;n<=10;n++)build(n,{id:(key==='g3'?'pb-vs3g-':'pb-'+key+'-')+n,title:n+' vs. '+L.name,sub:L.sub,opp:L.opp,look:L.look});});
+    for(let n=7;n<=10;n++)build(n,{id:(key==='g3'?'pb-vs3g-':'pb-'+key+'-')+n,title:n+' vs. '+L.name,sub:L.sub,opp:L.opp,look:L.look,
+      act:L.act,side:L.plan?L.plan[n][0]:0,opt:L.plan?L.plan[n][1]:''});});
 })();
 
 /* 5-10 vs. their two common press breaks. We defend the TOP basket; they inbound under the bottom basket (baseline y = 94). */
