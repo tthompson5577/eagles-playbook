@@ -134,6 +134,16 @@ a{color:var(--brand)}
 .bdgs{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .bdg{font:500 10px/1 var(--font-display);letter-spacing:.08em;padding:5px 6px;border-radius:999px;border:1px dashed var(--line);color:var(--muted);white-space:nowrap}
 .bdg.on{background:var(--brand);border:1px solid var(--brand);color:var(--on-brand)}
+button.bdg{background:none;cursor:pointer}
+.bdg small{font:inherit;opacity:.8;margin-left:3px}
+.bdg.part{border-style:solid;border-color:var(--brand);color:var(--brand)}
+.bdg.sel{outline:2px solid var(--brand);outline-offset:2px}
+.bdx{flex-basis:100%;margin:4px 0 2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px}
+.bdx ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.bdx li{display:flex;justify-content:space-between;gap:8px}
+.bdx li.on b{color:var(--brand)}
+.lb.bd .bdx{margin-left:44px;flex-basis:calc(100% - 44px)}
+.lb .bdx li{padding:0;gap:8px;align-items:baseline;border-radius:0;background:none}
 .lb.bd li{flex-wrap:wrap;row-gap:6px}
 .lb.bd .bdgs{flex-basis:100%;justify-content:flex-start;padding-left:44px}
 .tbl{overflow-x:auto}
@@ -1126,7 +1136,7 @@ const ZM_RULES={
   'Motion vs Zone':[
     ['Same Motion.','Against a zone, we run our Motion.'],
     ['Point and 5 Out work too.','We can still get into Point and 5 Out spacing. It works well against a zone.'],
-    ['Post finds room.','The post has freedom to find room in the middle of the zone. With two guards and two wings up high, there is not much room up top, so look low. Once cutters have gone through to the corners, there is more room up top: flash to the high post.'],
+    ['Post finds room on the lane lines.','The post has freedom to find room in the zone, low or high, but around the lane lines, not in the middle of the paint (3 seconds). She can flash to the middle, but she can\u2019t stay there. With two guards and two wings up high, there is not much room up top, so look low. Once cutters have gone through to the corners, there is more room up top: flash high.'],
     ['Same guard cuts.','Slot to slot: interchange away. Pass to a wing or corner: cut through to the other side.'],
     ['Split around the opposite elbow.','Against a zone, we split around the opposite elbow, not a defender. Post catches it on the left side, low or high: split around the right elbow. Post on the right side: split around the left elbow.'],
     ['Same finish.','One basket cutter and one filler. The cutter fills out to the corner opposite the post.']]
@@ -1134,13 +1144,13 @@ const ZM_RULES={
 PLAYS.push(
  {id:'zm-cuts',series:'Motion vs Zone',title:'Guard Cuts',sub:'Same rules: slot to slot interchange away, pass to the wing cut through',start:with_(LOW,ZM_Z),ball:'1',
   steps:[
-   {cap:'Motion against a 2-3. With two guards and two wings up high, there is not much room up top, so the post finds room low in the middle of the zone.',a:[C(5,[-2.4,8.4],[-5,9])]},
+   {cap:'Motion against a 2-3. With two guards and two wings up high, there is not much room up top, so the post finds room low, on the lane line. Not in the middle of the paint: 3 seconds.',a:[C(5,[-6.4,10.5],[-7.4,9.2])]},
    {cap:'Slot to slot: 1 passes to 2.',a:[P(1,2)]},
    {cap:'Slot to slot means interchange away: 1 and 3 swap spots.',a:[C(1,SP.lw,[-15,24]),C(3,SP.ls,[-13,20])]},
    {cap:'2 passes to the wing.',a:[P(2,4)]},
    {cap:'Pass to a wing or corner means cut through to the other side. 2 cuts through and fills out to the other side, and 3 slides over to fill the slot.',a:[C(2,SP.lc,[0,9]),C(3,SP.rs,[0,27.5])]},
-   {cap:'Now a cutter is in the corner, so there is more room up top. The post can flash to the high post.',a:[C(5,[-1,17],[-4,13])]}
-  ],end:'Same guard rules as Motion: slot to slot, interchange away. Pass to a wing or corner, cut through to the other side. The post looks low until cutters reach the corners, then flashes high.'},
+   {cap:'Now a cutter is in the corner, so there is more room up top. The post flashes high and finds room around the lane line by the elbow.',a:[C(5,[-5.6,17.4],[-7,14])]}
+  ],end:'Same guard rules as Motion: slot to slot, interchange away. Pass to a wing or corner, cut through to the other side. The post looks low until cutters reach the corners, then flashes high. She finds room around the lane lines, not in the middle of the paint.'},
  {id:'zm-low',series:'Motion vs Zone',title:'Low Post Touch',sub:'Post catches it low on the left: split around the right elbow',start:ZM_LOW,ball:'3',
   steps:[
    {cap:'Motion against a 2-3. 3 feeds the post on the left block.',a:[P(3,5),C('x5',[-5,9.6]),C('x4',[-10.5,9.6])]},
@@ -3045,12 +3055,12 @@ READS.push(
   sit:'Zone offense. Two guards and two wings are all up high. You are the post.',
   q:'Where do you find room?',
   choices:[
-   {t:'Low, in the middle',ok:true,why:'With four up high, there is not much room up top. Find room low in the middle of the zone.'},
+   {t:'Low, on the lane line',ok:true,why:'With four up high, there is not much room up top. Find room low, around the lane line.'},
+   {t:'Low, in the middle of the paint',why:'3 seconds. You can flash through the middle, but find room around the lane lines.'},
    {t:'Flash to the high post',why:'Not yet. With four up high there is not much room up top. Flash high once cutters are in the corners.'},
-   {t:'Pop out to the corner',why:'Stay inside the zone. Find room low in the middle.'},
-   {t:'Go out to the wing',why:'Stay inside the zone. Find room low in the middle.'}],
-  show:[{a:[C(5,[-2.4,8.4],[-5,9])]}]},
- {id:'zm-r-posthigh',series:'Motion vs Zone',you:'5',ball:'1',pos:with_(LOW,ZM_Z,{5:[-2.4,8.4],3:[-21.5,3],4:[21.5,3]}),
+   {t:'Pop out to the corner',why:'Stay inside the zone. Find room low, around the lane line.'}],
+  show:[{a:[C(5,[-6.4,10.5],[-7.4,9.2])]}]},
+ {id:'zm-r-posthigh',series:'Motion vs Zone',you:'5',ball:'1',pos:with_(LOW,ZM_Z,{5:[-6.4,10.5],3:[-21.5,3],4:[21.5,3]}),
   sit:'Zone offense. Cutters have gone through and ended up in both corners. You are the post, low.',
   q:'Where do you look for room now?',
   choices:[
@@ -3058,7 +3068,7 @@ READS.push(
    {t:'Stay low',why:'The corners are filled, so there is room up top now. Flash to the high post.'},
    {t:'Pop out to the corner',why:'The corners are filled. Flash to the high post.'},
    {t:'Go out to the wing',why:'Stay inside the zone. Flash to the high post.'}],
-  show:[{a:[C(5,[-1,17],[-4,13])]}]},
+  show:[{a:[C(5,[-5.6,17.4],[-7,14])]}]},
  {id:'zm-r-slot',series:'Motion vs Zone',you:'1',ball:'2',pos:with_(LOW,ZM_Z),ctx:[P(1,2)],
   sit:'Zone offense. You just passed slot to slot.',
   q:'What do you do?',
@@ -3489,8 +3499,14 @@ function record(kind,id,ok){
 
 /* ---------- Tracker: sign-in, offline outbox, team board ---------- */
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const SERIES4=['Transition','Rules','Splits','Low','Point','5 Out','Man Rules'].filter(x=>LIVE.has(x));
-const BADGE_SHORT={'5 Out':'5 OUT','Man Rules':'MAN D'};
+/* Badges (Coach 12/2): one main badge per major section, built from CATS. Tap one to see each play in it. */
+const BADGE_UNITS=(()=>{
+  const SH={trans:'TRANSITION',man:'MOTION',zone:'ZONE O',pbreak:'PRESS BREAKS',mand:'MAN D',zoned:'ZONE D',press:'PRESS D',blob:'BLOBS',slob:'SLOBS'};
+  const has=x=>LIVE.has(x)&&(PLAYS.some(p=>p.series===x)||QUIZ.some(q=>q.series===x)),out=[];
+  CATS.forEach(c=>(c.sections||[c]).forEach(sc=>{const ser=[].concat(...(sc.groups||[]).map(g=>g.series)).filter(has);
+    if(ser.length)out.push({id:sc.id,short:SH[sc.id]||sc.title.toUpperCase(),title:sc.title,series:ser});}));
+  return out;
+})();
 function logEvent(kind,item,series,ok){
   if(PREVIEW)return; /* local preview: never touch the real team board */
   if(!API_URL||!store.player)return;
@@ -3539,15 +3555,29 @@ function signInView(){
 }
 
 function mastered(series,plays,last){
-  const pl=PLAYS.filter(p=>p.series===series),qs=READS.concat(WHERE).filter(x=>x.series===series);
-  return pl.every(p=>plays.indexOf(p.id)>=0)&&qs.every(x=>last[x.id]===1);
+  return seriesProg(series,plays,last).done;
 }
-function myBadge(series){
+function seriesProg(series,plays,last){
+  const pl=PLAYS.filter(p=>p.series===series),qs=QUIZ.filter(x=>x.series===series);
+  const got=pl.filter(p=>plays.indexOf(p.id)>=0).length+qs.filter(x=>last[x.id]===1).length,tot=pl.length+qs.length;
+  return {got,tot,done:got===tot};
+}
+function myData(){
   const plays=Object.keys(store.plays).filter(k=>store.plays[k]),last={};
   ['reads','where'].forEach(k=>{for(const id in store[k])last[id]=store[k][id].last?1:0;});
-  return mastered(series,plays,last);
+  return {plays,last};
 }
-function badgesHtml(has){return `<span class="bdgs">${SERIES4.map(s=>`<span class="bdg${has(s)?' on':''}" title="${esc(s)}${has(s)?' mastered':''}">${esc(BADGE_SHORT[s]||s.toUpperCase())}</span>`).join('')}</span>`;}
+const unitCount=(u,d)=>u.series.filter(x=>mastered(x,d.plays,d.last)).length;
+const unitsDone=d=>BADGE_UNITS.filter(u=>unitCount(u,d)===u.series.length).length;
+function badgesHtml(d,who){
+  const open=ui.badge&&ui.badge.who===who?BADGE_UNITS.find(u=>u.id===ui.badge.k):null;
+  let out=`<span class="bdgs">${BADGE_UNITS.map(u=>{const n=unitCount(u,d),all=n===u.series.length;
+    return `<button class="bdg${all?' on':n?' part':''}${open===u?' sel':''}" data-act="badge" data-k="${u.id}" data-who="${esc(who)}" aria-expanded="${open===u}" title="${esc(u.title)}: ${n} of ${u.series.length} mastered">${esc(u.short)}${u.series.length>1?`<small>${n}/${u.series.length}</small>`:''}</button>`;}).join('')}</span>`;
+  if(open){const n=unitCount(open,d);
+    out+=`<div class="bdx"><div class="row spread"><b>${esc(open.title)}</b><span class="muted small">${n} of ${open.series.length} mastered</span></div><ul>${open.series.map(x=>{const g=seriesProg(x,d.plays,d.last);
+      return `<li class="${g.done?'on':''}"><b>${g.done?'\u2713 ':''}${esc(stitle(x))}</b><span class="muted small">${g.done?'Mastered':g.got+' / '+g.tot}</span></li>`;}).join('')}</ul></div>`;}
+  return out;
+}
 function isMe(p){return !!store.player&&String(p.wnba||'').toLowerCase()===String(store.player.login).toLowerCase();}
 function nameOf(p){return esc(p.name)+(p.number?` <span class="muted">#${esc(p.number)}</span>`:'');}
 function parseLocalDate(s){const p=String(s||'').split('-').map(Number);if(p.length<3)return '';return new Date(p[0],p[1]-1,p[2]).toLocaleDateString([],{month:'short',day:'numeric'});}
@@ -3573,10 +3603,10 @@ function boardHtml(){
     :'<p class="muted">No reps yet this week. Be the first.</p>';
   if(idle&&active.length)out+=`<p class="muted small" style="margin:10px 0 0">${idle} teammate${idle>1?'s haven\'t':' hasn\'t'} started this week.</p>`;
   out+='</div>';
-  const withB=ps.map(p=>{const has=s=>mastered(s,p.plays||[],p.last||{});return {p,has,n:SERIES4.filter(has).length};})
-    .sort((a,c)=>c.n-a.n||a.p.name.localeCompare(c.p.name));
-  out+=`<div class="card"><h3>Badges</h3><p class="muted small" style="margin:4px 0 10px">Earn a badge by watching every play in a series and getting every question in it right.</p>
-    <ul class="lb bd">${withB.map(x=>`<li class="${isMe(x.p)?'me':''}">${avatar(x.p,34)}<span class="nm"><b>${nameOf(x.p)}</b></span>${badgesHtml(x.has)}</li>`).join('')}</ul>
+  const withB=ps.map(p=>{const d={plays:p.plays||[],last:p.last||{}};return {p,d,n:unitsDone(d),m:BADGE_UNITS.reduce((t,u)=>t+unitCount(u,d),0)};})
+    .sort((a,c)=>c.n-a.n||c.m-a.m||a.p.name.localeCompare(c.p.name));
+  out+=`<div class="card"><h3>Badges</h3><p class="muted small" style="margin:4px 0 10px">Master a play by watching it and getting every question on it right. Master them all to earn the badge. Tap a badge to see the plays.</p>
+    <ul class="lb bd">${withB.map(x=>`<li class="${isMe(x.p)?'me':''}">${avatar(x.p,34)}<span class="nm"><b>${nameOf(x.p)}</b></span>${badgesHtml(x.d,'b:'+x.p.wnba)}</li>`).join('')}</ul>
     <p class="muted small" style="margin:10px 0 0">Updated ${new Date(b.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}. <button class="link" data-act="board-refresh">Refresh</button></p></div>`;
   return out;
 }
@@ -3592,7 +3622,7 @@ function teamView(){
       out+=boardHtml();
     }else out+=`<div class="card"><h3>Join the team board</h3><p class="muted" style="margin:6px 0 12px">Sign in with your WNBA player to show up on the reps board and earn badges.</p><button class="btn primary" data-act="si-start">Sign in</button></div>`;
   }
-  out+=`<div class="card"><h3>My badges</h3><div style="margin-top:10px">${badgesHtml(myBadge)}</div></div>`;
+  out+=`<div class="card"><h3>My badges</h3><p class="muted small" style="margin:4px 0 0">Tap a badge to see which plays you have mastered.</p><div style="margin-top:10px">${badgesHtml(myData(),'me')}</div></div>`;
   out+=myProgressHtml();
   out+=`<details class="card"><summary><h3>Put it on your home screen</h3></summary>
    <p style="margin:0 0 8px"><b>iPhone (Safari):</b> tap the Share button, then <b>Add to Home Screen</b>.</p>
@@ -3603,8 +3633,8 @@ function teamView(){
   return out;
 }
 function myProgressHtml(){
-  return `<h3 style="margin:18px 0 8px">My progress</h3>`+SERIES4.map(s=>{
-    const pl=PLAYS.filter(p=>p.series===s),rd=READS.filter(x=>x.series===s),wh=WHERE.filter(x=>x.series===s);
+  return `<h3 style="margin:18px 0 8px">My progress</h3>`+BADGE_UNITS.map(u=>{
+    const s=u.title,pl=PLAYS.filter(p=>u.series.indexOf(p.series)>=0),rd=QUIZ.filter(x=>x.kind==='reads'&&u.series.indexOf(x.series)>=0),wh=QUIZ.filter(x=>x.kind==='where'&&u.series.indexOf(x.series)>=0);
     const seen=pl.filter(p=>store.plays[p.id]).length,r=rd.filter(x=>store.reads[x.id]&&store.reads[x.id].last).length,w=wh.filter(x=>store.where[x.id]&&store.where[x.id].last).length;
     const tot=pl.length+rd.length+wh.length,got=seen+r+w;
     return `<div class="card"><div class="row spread"><h3>${esc(s)}</h3><span class="pill${got===tot&&tot?' good':''}">${got===tot&&tot?'Mastered':Math.round(tot?got/tot*100:0)+'%'}</span></div>
@@ -3630,8 +3660,8 @@ function coachCards(d){
   out+=`<div class="card"><div class="row spread"><h3>This week</h3><span class="muted small">since Mon ${parseLocalDate(d.week)}</span></div>
     <p style="margin:6px 0 10px"><b>${on} of ${ps.length}</b> players have practiced this week.</p>
     <div class="tbl"><table><thead><tr><th>Player</th><th>Week</th><th>All</th><th>Last on</th><th>Badges</th></tr></thead><tbody>
-    ${ps.map(p=>{const n=SERIES4.filter(s=>mastered(s,p.plays||[],p.last||{})).length;
-      return `<tr><td><b>${esc(p.name)}</b><br><span class="muted small">${esc(p.wnba)}</span></td><td>${p.reps}</td><td>${p.total}</td><td class="small">${p.lastActive?parseLocalDate(p.lastActive):'<span class="muted">never</span>'}</td><td>${n}/${SERIES4.length}</td></tr>`;}).join('')}
+    ${ps.map(p=>{const n=unitsDone({plays:p.plays||[],last:p.last||{}});
+      return `<tr><td><b>${esc(p.name)}</b><br><span class="muted small">${esc(p.wnba)}</span></td><td>${p.reps}</td><td>${p.total}</td><td class="small">${p.lastActive?parseLocalDate(p.lastActive):'<span class="muted">never</span>'}</td><td>${n}/${BADGE_UNITS.length}</td></tr>`;}).join('')}
     </tbody></table></div></div>`;
   {const wk=ui.usageWk||'week',has=ps.some(p=>p.usage);
     const rows=ps.map(p=>({p,u:(p.usage||{})[wk]||{days:0,visits:0,opened:0,done:0,rules:0,q:0,ok:0}}))
@@ -3754,6 +3784,7 @@ document.addEventListener('click',e=>{
   else if(act==='coach-close'){ui.coach=false;render();}
   else if(act==='coach-refresh'){loadCoach();}
   else if(act==='usage-wk'){ui.usageWk=k;render(true);}
+  else if(act==='badge'){const w=b.dataset.who;ui.badge=ui.badge&&ui.badge.k===k&&ui.badge.who===w?null:{k,who:w};render(true);}
   else if(act==='coach-forget'){store.coachKey='';ui.coachData=null;save();render();}
   else if(act==='reset'){
     if(confirm('Reset your progress on this phone?')){store.plays={};store.reads={};store.where={};save();render();}
