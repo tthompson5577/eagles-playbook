@@ -193,6 +193,7 @@ const C=(p,to,via)=>({t:'cut',p:String(p),to,via});
 const D=(p,to)=>({t:'drib',p:String(p),to});
 const S=(p,to,via)=>({t:'screen',p:String(p),to,via});
 const SF=(p,to,face)=>({t:'screen',p:String(p),to,face}); /* screen whose T faces a set point */
+const X=(f,to)=>({t:'deny',f:String(f),r:String(to)}); /* a pass we take away: red dashed line, crossed out */
 const O=(f,to,n,off)=>({t:'look',f:String(f),r:String(to),n,off}); /* passer's option n: numbered dashed line, ball stays */
 
 const SP={lb:[-7.5,8],rb:[7.5,8],hp:[0,18],ls:[-8,26],rs:[8,26],lw:[-20,18],rw:[20,18],lc:[-21.5,3],rc:[21.5,3],top:[0,28]};
@@ -1156,6 +1157,52 @@ PLAYS.push(
   ],end:'Post touch high on the left: split around the right elbow. One cutter, one filler.'}
 );
 
+/* ===== 2 = our 2-3 zone (Coach 12/1). We are 1-5 (defense); they are o1-o5. ===== */
+const Z2={o1:[-6,27],o2:[8,26],o3:[-20,17],o4:[20,17],o5:[-7.5,8],1:[-6,21],2:[6,21],3:[-12.5,13],4:[12.5,13],5:[0,7.4]};
+const Z2_RULES={
+  '2':[
+    ['Our 2-3 zone.','1 and 2 up top. 3 and 4 on the wings. 5 in the middle.'],
+    ['We play it aggressive.','The wings play high, not down on the blocks.'],
+    ['Aggressive, but stay in your area.','It can look like a matchup zone, and we shift the zone to fit how they line up. But it is not a true matchup: no need to overlap or chase out of your area. Be aggressive and cover a lot of ground in your area.'],
+    ['Guards keep it out of the high post.','1 and 2 try to keep the ball from getting to the high post.'],
+    ['High post catches it? Spray out.','The middle (5) steps up and takes the high post. The guards spray out and take away the shooters on the perimeter.'],
+    ['We bump on the wings.','On a pass to the wing, our wing shows for a second, then bumps back, and the guard takes the ball. Our wing bumps back into the passing lane to the corner, so no quick pass gets to the corner for a shot or a drive.'],
+    ['Wing always takes the corner.','On a pass to the corner, our wing on that side closes out to her. Take away the baseline drive and force her to the middle.'],
+    ['Front the low post.','When the ball is in the corner, or on the wing with a corner player one pass away, the middle (5) fronts the post on the low block. The backside wing is in helpside, ready to take away a lob.'],
+    ['Backside wing plays both.','On the backside, our wing tries to take away both the lob and the skip. The lob is more important. Read the passer\u2019s eyes and anticipate. Make something look open, then go get it.'],
+    ['Wing with no corner player?','If the ball is on the wing and nobody is in their corner, our wing on that side can front the low post, and the middle plays behind her.']]
+};
+PLAYS.push(
+ {id:'z2-base',series:'2',title:'2: Our 2-3 Zone',sub:'Wings high; high post catch: spray out',start:Z2,ball:'o1',
+  steps:[
+   {cap:'2 is our 2-3 zone. 1 and 2 up top. 3 and 4 on the wings, and we play the wings high. 5 in the middle.',a:[]},
+   {cap:'Their post flashes to the high post. 1 and 2 pinch in to try to keep the ball out of the high post.',a:[C('o5',[0,18],[-4,13]),C(1,[-4,21.4]),C(2,[4,21.4])]},
+   {cap:'She catches it anyway.',a:[P('o1','o5')]},
+   {cap:'Spray out: 5, the middle, steps up and takes the high post. 1 and 2 spray out to take away the shooters on the perimeter.',a:[C(5,[0,14.6]),C(1,[-5.8,24.6]),C(2,[7,23.6])]}
+  ],end:'Aggressive 2-3 with the wings high. The guards try to keep the ball out of the high post. If it gets there, spray out: the middle takes the high post, and the guards take away the shooters.'},
+ {id:'z2-bump',series:'2',title:'2: Bump on the Wing',sub:'Our wing shows, then bumps back; the guard takes it',start:Z2,ball:'o1',
+  steps:[
+   {cap:'They pass to the wing.',a:[P('o1','o3')]},
+   {cap:'3, our wing, shows for a second on the baseline side of the ball, so she cannot drive baseline. 1 slides toward the wing.',a:[C(3,[-18.2,13.6]),C(1,[-11.5,21.4])]},
+   {cap:'Bump: 1 takes the ball, and 3 bumps back into the passing lane between the wing and the corner, so no quick pass gets to the corner. 2 slides to the middle up top, 4 sinks, and 5 shades to the ball side.',a:[C(1,[-17,18.6]),C(3,[-17.4,10.6]),C(2,[-2,21]),C(4,[7.5,10]),C(5,[-3,7.4])]},
+   {cap:'Nobody is in their corner, so 3, our wing, can front the low post. 5, the middle, plays behind her.',a:[C(3,[-9.8,9.8]),C(5,[-6,6])]}
+  ],end:'We bump on the wings: our wing shows, then bumps back, and the guard takes the ball. With nobody in their corner, our wing fronts the low post and the middle plays behind.'},
+ {id:'z2-bump-corner',series:'2',title:'2: Bump with a Corner Player',sub:'Our wing bumps back into the lane to the corner',start:with_(Z2,{o4:[-21.5,3.5],o2:[20,17]}),ball:'o1',
+  steps:[
+   {cap:'This time they have a player in the corner. They pass to the wing.',a:[P('o1','o3')]},
+   {cap:'3, our wing, shows for a second on the baseline side of the ball, so she cannot drive baseline. 1 slides toward the wing.',a:[C(3,[-18.2,13.6]),C(1,[-11.5,21.4])]},
+   {cap:'Bump: 1 takes the ball, and 3 bumps back into the passing lane to the corner player, so no quick pass gets there for a shot or a drive. That red pass is what we take away. 2 slides to the middle up top.',a:[C(1,[-17,18.6]),C(3,[-20,6.8]),C(2,[-2,21]),X('o3','o4')]},
+   {cap:'The corner player is one pass away, so 5, the middle, fronts the low post. 4, the backside wing, sinks into helpside, between the lob and the skip.',a:[C(5,[-9.6,10.2]),C(4,[4.6,9.4])]},
+   {cap:'4 tries to take away both: the lob over 5 and the skip to the backside wing. Taking away the lob is more important. Read the passer\u2019s eyes and anticipate. Make something look open, then go get it.',a:[X('o3','o5'),X('o3','o2')]}
+  ],end:'Bump with a corner player: our wing bumps back into the lane to the corner. 5 fronts the low post. The backside wing plays both the lob and the skip: the lob first. Read the eyes, make something look open, then go get it.'},
+ {id:'z2-corner',series:'2',title:'2: Ball to the Corner',sub:'Our wing always takes the corner',start:with_(Z2,{o4:[-21.5,3.5],o2:[20,17],1:[-17,18.6],3:[-20,6.8],2:[-2,21],5:[-9.6,10.2],4:[4.6,9.4]}),ball:'o3',
+  steps:[
+   {cap:'Same spots as the bump with a corner player: 1 on the ball on the wing, 3 in the passing lane to the corner. Their wing gets it to the corner anyway.',a:[P('o3','o4')]},
+   {cap:'3, our wing on that side, always takes the corner. She closes out to the baseline side, takes away the baseline drive and forces her to the middle. 1 drops to take away the pass back to the wing and the high post. 2 sinks to help.',a:[C(3,[-19.4,1.8]),C(1,[-14,15]),C(2,[-4,18])]},
+   {cap:'Ball in the corner: 5, the middle, keeps fronting the post on the low block. 4, the backside wing, is in helpside, ready to take away a lob, still reading the skip.',a:[C(5,[-9.8,6.4]),C(4,[2,7])]}
+  ],end:'Ball to the corner: our wing always takes it and forces her middle. 5 fronts the low post, and the backside wing helps on the lob.'}
+);
+
 /* =====================================================================
    ENGINE
    ===================================================================== */
@@ -1229,6 +1276,12 @@ function arrowSvg(a,st,en,opt){
     if(a.t==='hand'){const m=[(A[0]+B[0])/2,(A[1]+B[1])/2];
       return g(`<path d="M${f2(p[0])} ${f2(p[1])}L${f2(q[0])} ${f2(q[1])}" stroke-dasharray=".5 .45" marker-end="${mk}"/>`)+`<text x="${f2(m[0])}" y="${f2(m[1]-1.2)}" text-anchor="middle" font-size="1.5" font-weight="700" fill="${col}" opacity="${op}" font-family="system-ui,sans-serif">HAND</text>`;}
     return g(`<path d="M${f2(p[0])} ${f2(p[1])}L${f2(q[0])} ${f2(q[1])}" stroke-dasharray="1 .7" marker-end="${mk}"/>`);
+  }
+  if(a.t==='deny'){
+    const A=(en||st).pos[a.f],B=(en||st).pos[a.r];if(!A||!B)return '';
+    const [p,q]=shorten(A,B,1.9,1.9),m=[(p[0]+q[0])/2,(p[1]+q[1])/2],r=1.3;
+    return `<g opacity="${op}"><path d="M${f2(p[0])} ${f2(p[1])}L${f2(q[0])} ${f2(q[1])}" fill="none" stroke="#ff5a4e" stroke-width=".32" stroke-dasharray="1 .7"/>`+
+      `<path d="M${f2(m[0]-r)} ${f2(m[1]-r)}L${f2(m[0]+r)} ${f2(m[1]+r)}M${f2(m[0]+r)} ${f2(m[1]-r)}L${f2(m[0]-r)} ${f2(m[1]+r)}" stroke="#ff5a4e" stroke-width=".55" stroke-linecap="round"/></g>`;
   }
   if(a.t==='look'){
     const A=st.pos[a.f],B=(en||st).pos[a.r];if(!A||!B)return '';
@@ -3166,16 +3219,16 @@ const CATS=[
       {id:'motion',title:'Motion',sub:'Our motion offense: Splits, Low, Point and 5 Out',series:['Splits','Low','Point','5 Out']}]},  /* Motion is built but hidden until Coach reworks it: add back {id:'motion',title:'Motion',sub:'Our motion offense: Low, Point and 5 Out',series:['Rules','Low','Point','5 Out']} */
     {id:'zone',title:'Zone Offenses',sub:'Attacking a 2-3, 1-3-1 and other zones',groups:[{id:'zmotion',title:'Motion vs Zone',sub:'Run Motion: split around the opposite elbow',series:['Motion vs Zone']}]},{id:'pbreak',title:'Press Breaks',sub:'2 Guard vs odd fronts, 3 Guard vs even fronts',groups:[{id:'pb2',title:'2 Guard',sub:'Press break vs odd fronts (1-2-2, diamond, 1-3-1)',series:['2 Guard']},{id:'pb3',title:'3 Guard',sub:'Press break vs even fronts (2-2-1, 2-1-2)',series:['3 Guard']}]}]},
   {id:'defense',title:'Defense',sub:'Man and Zone Defenses, Presses',sections:[
-    {id:'mand',title:'Man Defenses',sub:'Half court and full court man-to-man',groups:[]},  /* Built but hidden until Coach finalizes the defenses. To restore, put these back in groups: {id:'manrules',title:'Rules',sub:'The rules for all our man defenses',series:['Man Rules']}, {id:'ballscreens',title:'Ball Screen Coverages',sub:'Switch or Fire, and where our help goes',series:['Ball Screens']}, {id:'postd',title:'Post Defense',sub:'Front from the baseline side. Caught behind? Make her go middle',series:['Post D']}, {id:'m5',title:'5',sub:'All five pick up at half court',series:['5']}, {id:'m6',title:'6',sub:'5+1: one is up turning',series:['6']}, {id:'m7',title:'7',sub:'5+2: two are up turning',series:['7']}, {id:'m8',title:'8',sub:'5+3: three are up turning',series:['8']}, {id:'m9',title:'9',sub:'5+4: four are up turning',series:['9']}, {id:'m10',title:'10',sub:'5+5: all five are up turning',series:['10']} */
-    {id:'zoned',title:'Zone Defenses',sub:'2-3, 1-3-1 and our jumps',groups:[]},
+    {id:'mand',title:'Man Defenses',sub:'Half court and full court man-to-man',groups:[...(PREVIEW?[{id:'m5',title:'5',sub:'Our half court man-to-man: all five pick up at half court',series:['5']},{id:'manrules',title:'Man Rules',sub:'The rules for all our man defenses',series:['Man Rules']},{id:'ballscreens',title:'Ball Screen Coverages',sub:'Switch or Fire, and where our help goes',series:['Ball Screens']},{id:'postd',title:'Post Defense',sub:'Front from the baseline side. Caught behind? Make her go middle',series:['Post D']}]:[])]},  /* Built but hidden until Coach finalizes the defenses. To restore, put these back in groups: {id:'manrules',title:'Rules',sub:'The rules for all our man defenses',series:['Man Rules']}, {id:'ballscreens',title:'Ball Screen Coverages',sub:'Switch or Fire, and where our help goes',series:['Ball Screens']}, {id:'postd',title:'Post Defense',sub:'Front from the baseline side. Caught behind? Make her go middle',series:['Post D']}, {id:'m5',title:'5',sub:'All five pick up at half court',series:['5']}, {id:'m6',title:'6',sub:'5+1: one is up turning',series:['6']}, {id:'m7',title:'7',sub:'5+2: two are up turning',series:['7']}, {id:'m8',title:'8',sub:'5+3: three are up turning',series:['8']}, {id:'m9',title:'9',sub:'5+4: four are up turning',series:['9']}, {id:'m10',title:'10',sub:'5+5: all five are up turning',series:['10']} */
+    {id:'zoned',title:'Zone Defenses',sub:'2-3, 1-3-1 and our jumps',groups:[...(PREVIEW?[{id:'z2',title:'2',sub:'Our 2-3 zone: wings high, middle takes the high post',series:['2']}]:[])]},
     {id:'press',title:'Presses',sub:'Full-court traps',groups:[]}]},
   {id:'blob',title:'BLOBs',sub:'Baseline Out-of-Bounds Plays',groups:[{id:'b1',title:'BLOB 1',sub:'Zone: like BLOB 2, 1 in the playside corner',series:['BLOB 1']},{id:'b2',title:'BLOB 2',sub:'Zone: three across the free throw line, 1 in the corner',series:['BLOB 2']},{id:'b3',title:'BLOB 3',sub:'Three across: screen the middle, 2 cuts to the ball',series:['BLOB 3']},{id:'b4',title:'BLOB 4',sub:'Like 3: catch it high, throw it back to 4',series:['BLOB 4']},{id:'b5',title:'BLOB 5',sub:'Box: double screen across, enter to the corner, post up',series:['BLOB 5']},{id:'b6',title:'BLOB 6',sub:'Box: 5 pops to the corner, 3 screens for 1',series:['BLOB 6']},{id:'b7',title:'BLOB 7',sub:'Like BLOB 5, then 5 screens for 3 and rolls',series:['BLOB 7']},{id:'b8',title:'BLOB 8',sub:'Box: 5 and 3 step together, double screen for 1',series:['BLOB 8']},{id:'b9',title:'BLOB 9',sub:'Box: 2 screens for 3, then 5 screens the screener',series:['BLOB 9']},{id:'b10',title:'BLOB 10',sub:'Box, 2 inbounds: swing it, stagger for 2',series:['BLOB 10']},{id:'b11',title:'BLOB 11',sub:'Looks like 10: 2 fakes left, comes back to the right corner',series:['BLOB 11']}]}  /* BLOB 3 is final (Coach) but hidden until more BLOBs are ready: {id:'b3',title:'BLOB 3',sub:'Three across: screen the middle, 2 cuts to the ball',series:['BLOB 3']} */,
   {id:'slob',title:'SLOBs',sub:'Sideline Out-of-Bounds Plays',groups:[{id:'kansas',title:'Kansas',sub:'Get it to the corner, then the lob',series:['Kansas']},{id:'kansas2',title:'Kansas 2',sub:'Looks like Kansas, then a back screen and lob',series:['Kansas 2']}]}  /* Kansas + Kansas 2 are built but hidden until Coach finishes reviewing them: add back {id:'kansas',title:'Kansas',series:['Kansas','Kansas 2']} */
 ];
-const SERIES_SUB={'Motion vs Zone':'Run Motion: split around the opposite elbow','3 Guard':'Press break vs even fronts (2-2-1, 2-1-2)','2 Guard':'Press break vs odd fronts (1-2-2, diamond, 1-3-1)',Transition:'Primary break first, then rim runner, wings and slots',Rules:'The rules every play is built on, and reading the floor',Low:'Two slots, two wings, post on the block',Splits:'Post touch: Fill, Curl, Basket or Slip',Point:'Post at her elbow: Split Away and the back screen','5 Out':'Post up top: dribble to a side to split','Man Rules':'The rules for all our man defenses','Ball Screens':'Switch or Fire, and where our help goes','Post D':'Front from the baseline side. Caught behind? Make her go middle','Kansas':'Get it to the corner, then the lob','BLOB 1':'Zone: like BLOB 2, 1 in the playside corner','BLOB 2':'Zone: three across the free throw line, 1 in the corner','BLOB 3':'Three across: screen the middle, 2 cuts to the ball','BLOB 4':'Like 3: catch it high, throw it back to 4','BLOB 5':'Box: double screen across, enter to the corner, post up','BLOB 6':'Box: 5 pops to the corner, 3 screens for 1','BLOB 7':'Like BLOB 5, then 5 screens for 3 and rolls','BLOB 10':'Box, 2 inbounds: swing it, stagger for 2','BLOB 11':'Looks like 10: 2 fakes left, comes back to the right corner','BLOB 8':'Box: 5 and 3 step together, double screen for 1','BLOB 9':'Box: 2 screens for 3, then 5 screens the screener','Kansas 2':'Looks like Kansas, then a back screen and lob','5':'All five pick up at half court','6':'5+1: one is up turning','7':'5+2: two are up turning','8':'5+3: three are up turning','9':'5+4: four are up turning','10':'5+5: all five are up turning'};
+const SERIES_SUB={'2':'Our 2-3 zone: wings high, middle takes the high post','Motion vs Zone':'Run Motion: split around the opposite elbow','3 Guard':'Press break vs even fronts (2-2-1, 2-1-2)','2 Guard':'Press break vs odd fronts (1-2-2, diamond, 1-3-1)',Transition:'Primary break first, then rim runner, wings and slots',Rules:'The rules every play is built on, and reading the floor',Low:'Two slots, two wings, post on the block',Splits:'Post touch: Fill, Curl, Basket or Slip',Point:'Post at her elbow: Split Away and the back screen','5 Out':'Post up top: dribble to a side to split','Man Rules':'The rules for all our man defenses','Ball Screens':'Switch or Fire, and where our help goes','Post D':'Front from the baseline side. Caught behind? Make her go middle','Kansas':'Get it to the corner, then the lob','BLOB 1':'Zone: like BLOB 2, 1 in the playside corner','BLOB 2':'Zone: three across the free throw line, 1 in the corner','BLOB 3':'Three across: screen the middle, 2 cuts to the ball','BLOB 4':'Like 3: catch it high, throw it back to 4','BLOB 5':'Box: double screen across, enter to the corner, post up','BLOB 6':'Box: 5 pops to the corner, 3 screens for 1','BLOB 7':'Like BLOB 5, then 5 screens for 3 and rolls','BLOB 10':'Box, 2 inbounds: swing it, stagger for 2','BLOB 11':'Looks like 10: 2 fakes left, comes back to the right corner','BLOB 8':'Box: 5 and 3 step together, double screen for 1','BLOB 9':'Box: 2 screens for 3, then 5 screens the screener','Kansas 2':'Looks like Kansas, then a back screen and lob','5':'All five pick up at half court','6':'5+1: one is up turning','7':'5+2: two are up turning','8':'5+3: three are up turning','9':'5+4: four are up turning','10':'5+5: all five are up turning'};
 const SERIES_TITLE={'Man Rules':'Man Defense Rules','Ball Screens':'Ball Screen Coverages','Post D':'Post Defense'};
 const stitle=x=>SERIES_TITLE[x]||x;
-const SERIES_RULES=Object.assign({Transition:TRANS_RULES,Rules:RULES,Low:LOW_RULES,Splits:SPLIT_RULES,Point:POINT_RULES,'5 Out':FIVE_RULES,'Man Rules':HCM_RULES,'Ball Screens':BS_RULES,'Post D':PD_RULES},NUM_RULES,KAN_RULES,BLOB_RULES,PB_RULES,ZM_RULES);
+const SERIES_RULES=Object.assign({Transition:TRANS_RULES,Rules:RULES,Low:LOW_RULES,Splits:SPLIT_RULES,Point:POINT_RULES,'5 Out':FIVE_RULES,'Man Rules':HCM_RULES,'Ball Screens':BS_RULES,'Post D':PD_RULES},NUM_RULES,KAN_RULES,BLOB_RULES,PB_RULES,ZM_RULES,Z2_RULES);
 /* Only series listed in CATS are live: hidden ones stay out of plays, quizzes and the Daily 5. */
 const LIVE=new Set();CATS.forEach(c=>(c.sections?[].concat(...c.sections.map(x=>x.groups)):c.groups).forEach(g=>g.series.forEach(x=>LIVE.add(x))));
 for(let i=PLAYS.length-1;i>=0;i--)if(!LIVE.has(PLAYS[i].series))PLAYS.splice(i,1);
@@ -3584,6 +3637,15 @@ function coachView(){
     ${ps.map(p=>{const n=SERIES4.filter(s=>mastered(s,p.plays||[],p.last||{})).length;
       return `<tr><td><b>${esc(p.name)}</b><br><span class="muted small">${esc(p.wnba)}</span></td><td>${p.reps}</td><td>${p.total}</td><td class="small">${p.lastActive?parseLocalDate(p.lastActive):'<span class="muted">never</span>'}</td><td>${n}/${SERIES4.length}</td></tr>`;}).join('')}
     </tbody></table></div></div>`;
+  {const wk=ui.usageWk||'week',has=ps.some(p=>p.usage);
+    const rows=ps.map(p=>({p,u:(p.usage||{})[wk]||{days:0,visits:0,opened:0,done:0,rules:0,q:0,ok:0}}))
+      .filter(x=>x.u.days>0).sort((a,c)=>c.u.days-a.u.days||(c.u.q+c.u.opened+c.u.rules)-(a.u.q+a.u.opened+a.u.rules));
+    const none=ps.filter(p=>!rows.some(x=>x.p===p)).map(p=>p.name);
+    out+=`<div class="card"><div class="row spread"><h3>Who's using the app</h3><span><button class="btn ${wk==='week'?'primary':''}" data-act="usage-wk" data-k="week" style="padding:4px 10px">This week</button> <button class="btn ${wk==='prev'?'primary':''}" data-act="usage-wk" data-k="prev" style="padding:4px 10px">Last week</button></span></div>
+      ${!has?`<p class="muted small" style="margin:8px 0 0">Update the tracker script (Apps Script) to see this.</p>`:`<p class="muted small" style="margin:6px 0 10px">Only you see this. Visits, plays and rules cards are counted from Dec 1 on.</p>
+      <div class="tbl"><table><thead><tr><th>Player</th><th>Days</th><th>Visits</th><th>Plays opened</th><th>Watched to end</th><th>Rules cards</th><th>Quiz</th></tr></thead><tbody>
+      ${rows.map(x=>`<tr><td><b>${esc(x.p.name)}</b></td><td>${x.u.days}</td><td>${x.u.visits}</td><td>${x.u.opened}</td><td>${x.u.done}</td><td>${x.u.rules}</td><td>${x.u.q?x.u.ok+'/'+x.u.q:'0'}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Nobody yet.</td></tr>'}
+      </tbody></table></div>${none.length?`<p class="small" style="margin:10px 0 0"><b>No activity:</b> <span class="muted">${esc(none.join(', '))}</span></p>`:''}`}</div>`;}
   const all=READS.concat(WHERE),miss=Object.keys(d.items).map(id=>({id,it:d.items[id],q:all.find(x=>x.id===id)})).filter(x=>x.q&&x.it.tries>=3)
     .sort((a,c)=>c.it.wrong/c.it.tries-a.it.wrong/a.it.tries).slice(0,8);
   out+=`<div class="card"><h3>Most-missed questions</h3><p class="muted small" style="margin:4px 0 10px">Every try counts; shows questions with 3+ tries. Re-teach these at practice.</p>
@@ -3685,6 +3747,7 @@ document.addEventListener('click',e=>{
   else if(act==='coach-open'){ui.coach=true;render();if(store.coachKey)loadCoach();}
   else if(act==='coach-close'){ui.coach=false;render();}
   else if(act==='coach-refresh'){loadCoach();}
+  else if(act==='usage-wk'){ui.usageWk=k;render(true);}
   else if(act==='coach-forget'){store.coachKey='';ui.coachData=null;save();render();}
   else if(act==='reset'){
     if(confirm('Reset your progress on this phone?')){store.plays={};store.reads={};store.where={};save();render();}
