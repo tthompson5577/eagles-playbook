@@ -1147,9 +1147,9 @@ PLAYS.push(
    {cap:'Motion against a 2-3. With two guards and two wings up high, there is not much room up top, so the post finds room low, on the lane line. Not in the middle of the paint: 3 seconds.',a:[C(5,[-6.4,10.5],[-7.4,9.2])]},
    {cap:'Slot to slot: 1 passes to 2.',a:[P(1,2)]},
    {cap:'Slot to slot means interchange away: 1 and 3 swap spots.',a:[C(1,SP.lw,[-15,24]),C(3,SP.ls,[-13,20])]},
-   {cap:'2 passes to the wing.',a:[P(2,4)]},
-   {cap:'Pass to a wing or corner means cut through to the other side. 2 cuts through and fills out to the other side, and 3 slides over to fill the slot.',a:[C(2,SP.lc,[0,9]),C(3,SP.rs,[0,27.5])]},
-   {cap:'Now a cutter is in the corner, so there is more room up top. The post flashes high and finds room around the lane line by the elbow.',a:[C(5,[-5.6,17.4],[-7,14])]}
+   {cap:'2 passes to the wing. The post follows the ball across to the lane line on that side.',a:[P(2,4),C(5,[6.4,10.5],[0,9.5])]},
+   {cap:'Pass to a wing or corner means cut through to the other side. 2 cuts through to the corner opposite the post, and 3 slides over to fill the slot.',a:[C(2,SP.lc,[-1,8]),C(3,SP.rs,[0,27.5])]},
+   {cap:'Now a cutter is in the corner, so there is more room up top. The post flashes high and finds room around the lane line by the elbow.',a:[C(5,[5.6,17.4],[7,14])]}
   ],end:'Same guard rules as Motion: slot to slot, interchange away. Pass to a wing or corner, cut through to the other side. The post looks low until cutters reach the corners, then flashes high. She finds room around the lane lines, not in the middle of the paint.'},
  {id:'zm-low',series:'Motion vs Zone',title:'Low Post Touch',sub:'Post catches it low on the left: split around the right elbow',start:ZM_LOW,ball:'3',
   steps:[
@@ -1277,6 +1277,78 @@ READS.push(
    {t:'Go trap the ball',why:'1 has the ball. Front the low post.'}],
   show:[{a:[C(3,[-9.8,9.8]),C(5,[-6,6])]}]}
 );
+/* ===== 20 = our zone press (Coach 12/2): a 2-2-1 that is a full-court 2-3. We defend the TOP basket (full94 view). ===== */
+Z2_RULES['20']=[
+  ['20 is our 2-2-1.','It is a full-court 2-3 zone: the same five spots, stretched out up the floor.'],
+  ['Guards up: pressure the ball.','1 and 2 go up and pressure the ball.'],
+  ['Wings around half court.','3 and 4 are around half court, looking to jump passes and to trap.'],
+  ['The middle is the back.','5, the middle of our 2-3, is the back of the press. She can jump a pass, but the basket has to be protected.'],
+  ['Then fall into 2.','Once they get it past us, sprint back into our 2-3 zone.']];
+const P20={o1:[-8,96],o2:[-11,80],o3:[11,80],o4:[-19,62],o5:[19,62],1:[-9,84.5],2:[9,84.5],3:[-14,52],4:[14,52],5:[0,30]};
+PLAYS.push(
+ {id:'p20-base',series:'20',title:'20: Our 2-2-1 Press',sub:'A full-court 2-3: guards up, wings at half court, 5 back',view:'full94',start:P20,ball:'o1',
+  steps:[
+   {cap:'20 is our 2-2-1 zone press: a full-court 2-3. 1 and 2, our guards, are up on the ball. 3 and 4, our wings, are around half court. 5, the middle of our 2-3, is the back.',a:[]},
+   {cap:'They inbound it. 1 goes up and pressures the ball. 2 slides over to take away the pass to the middle.',a:[P('o1','o2'),C(1,[-12,77]),C(2,[-3,76])]},
+   {cap:'She dribbles up the sideline. 3 comes up from half court, and she and 1 trap her. 4 slides to the middle looking to jump a pass, and 5 shades to the ball side, still protecting the basket.',a:[D('o2',[-17,59]),C(1,[-14,61.5]),C(3,[-18.5,55.5],[-17,52]),C(2,[-7,62]),C(4,[-3,53]),C(5,[-5,32]),C('o1',[-2,74]),C('o4',[-18,44])]},
+   {cap:'Jump passes, but protect the basket. 4 jumps the pass to the middle. 5 can jump the long pass only if she can get there. The basket comes first.',a:[X('o2','o1'),X('o2','o4')]}
+  ],end:'20: guards up and pressure the ball. Wings around half court, jumping passes and trapping. 5 is the back and protects the basket. Then we fall into 2.'},
+ {id:'p20-fall',series:'20',title:'20: Fall into 2',sub:'They got past us: sprint back into our 2-3',view:'full94',
+  start:{o1:[-2,74],o2:[-17,59],o3:[11,72],o4:[-18,44],o5:[19,56],1:[-14,61.5],2:[-7,62],3:[-18.5,55.5],4:[-3,53],5:[-5,32]},ball:'o2',
+  steps:[
+   {cap:'They got it out of the trap and up the sideline.',a:[P('o2','o4')]},
+   {cap:'Everyone sprints back into 2, our 2-3 zone: 1 and 2 up top, 3 and 4 on the wings, 5 in the middle.',
+    a:[D('o4',Z2.o3),C('o1',Z2.o1),C('o2',Z2.o4),C('o3',Z2.o2),C('o5',Z2.o5),C(1,Z2[1]),C(2,Z2[2]),C(3,Z2[3]),C(4,Z2[4]),C(5,Z2[5])]}
+  ],end:'Once they beat the press, sprint back into 2. Same spots, same rules as our 2-3.'}
+);
+READS.push(
+ {id:'p20-r-back',series:'20',you:'5',ball:'o1',view:'full94',pos:P20,
+  sit:'Coach calls 20. You are 5.',
+  q:'Where are you?',
+  choices:[
+   {t:'The back: protect the basket',ok:true,why:'5, the middle of our 2-3, is the back of the press. The basket has to be protected.'},
+   {t:'Up on the inbounder',why:'1 and 2 are up. You are the back.'},
+   {t:'Around half court',why:'That is 3 and 4. You are the back.'},
+   {t:'Trapping the ball',why:'The guards and wings trap. You protect the basket.'}],
+  show:[]},
+ {id:'p20-r-guard',series:'20',you:'1',ball:'o2',view:'full94',pos:P20,ctx:[P('o1','o2')],
+  sit:'20. They inbounded it to your side. You are 1.',
+  q:'What do you do?',
+  choices:[
+   {t:'Go up and pressure the ball',ok:true,why:'The guards go up and pressure the ball.'},
+   {t:'Drop back to half court',why:'That is the wings. You pressure the ball.'},
+   {t:'Guard the inbounder',why:'The ball is in. Go pressure it.'},
+   {t:'Sprint back to the paint',why:'Not yet. Pressure the ball first.'}],
+  show:[{a:[C(1,[-12,77])]}]},
+ {id:'p20-r-wing',series:'20',you:'3',ball:'o2',view:'full94',pos:with_(P20,{o2:[-17,62],1:[-14,64.5],2:[-6,68]}),
+  sit:'20. She is dribbling up your sideline toward half court, and 1 is on her. You are 3.',
+  q:'What do you do?',
+  choices:[
+   {t:'Come up and trap with 1',ok:true,why:'The wings are around half court, looking to trap and jump passes.'},
+   {t:'Drop back to the basket',why:'5 protects the basket. You trap.'},
+   {t:'Stay home at half court',why:'Come up and trap with 1.'},
+   {t:'Switch onto the inbounder',why:'Come up and trap the ball with 1.'}],
+  show:[{a:[C(3,[-18.5,58.5],[-17,55])]}]},
+ {id:'p20-r-jump',series:'20',you:'5',ball:'o2',view:'full94',pos:with_(P20,{o2:[-17,59],1:[-14,61.5],3:[-18.5,55.5],o4:[-18,40]}),
+  sit:'20. We trapped her near half court. She throws it long, up the sideline. You are 5, the back.',
+  q:'Do you jump it?',
+  choices:[
+   {t:'Only if I can get there',ok:true,why:'You can jump passes, but the basket has to be protected. Basket first.'},
+   {t:'Always: go get it',why:'Only if you can get there. The basket comes first.'},
+   {t:'Never: stay under the rim',why:'You can jump it if you can get there. Just keep the basket protected.'},
+   {t:'Go trap the ball',why:'You are the back. Protect the basket.'}],
+  show:[]},
+ {id:'p20-r-fall',series:'20',you:'',ball:'o4',view:'full94',pos:{o1:[-2,74],o2:[-17,59],o3:[11,72],o4:[-18,44],o5:[19,56],1:[-14,61.5],2:[-7,62],3:[-18.5,55.5],4:[-3,53],5:[-5,32]},
+  sit:'20. They got it past our trap and up the floor.',
+  q:'What do we do now?',
+  choices:[
+   {t:'Sprint back into 2',ok:true,why:'Once they beat the press, we fall into our 2-3 zone.'},
+   {t:'Stay in the press',why:'They beat it. Sprint back into 2.'},
+   {t:'Switch to man',why:'We fall into 2, our 2-3 zone.'},
+   {t:'Trap again',why:'They are past us. Sprint back into 2.'}],
+  show:[]}
+);
+
 
 
 /* =====================================================================
@@ -2165,7 +2237,7 @@ const FIVE_RULES=[
   ['What 5 Out looks like.','Two wings, up high. Two corners. The post in the middle of the floor, above the free-throw line. We usually get here from the back screen in Point.'],
   ['Post with the ball: be aggressive.','Look to shoot or drive first. If she attacks, everyone stays spaced.'],
   ['Post dribbles to a side = split.','One dribble toward a side starts the split on that side: the wing goes straight at the corner player’s defender, and they run the split read (Fill, Curl, Basket or Slip). The other side holds.'],
-  ['Every split: one cutter, one filler.','The basket cutter fills the corner. The other player fills the wing. The post keeps the ball and hits whoever is open.'],
+  ['Every split: one cutter, one filler.','The other player fills the wing. The basket cutter goes through to the far corner, opposite the post. That corner lifts to the wing, and that wing rotates up top. The post keeps the ball and hits whoever is open.'],
   ['Wing is overplayed? Slip it.','The post dribbles to her side, and the wing Slips the split to the rim. The corner fills up to the wing.'],
   ['Post: dribble before you pass.','Always take at least one dribble first. Do not swing it fast unless the wing has a wide-open shot.'],
   ['Post is denied: backcut.','Backcut to the rim. Not open? Come back high and get it.'],
@@ -2187,8 +2259,8 @@ PLAYS.push(
    {cap:'That dribble starts the split on the right side. 4 goes straight at X1, the corner player’s defender. The left side holds.',a:[S(4,[17,8.5]),C('x4',[15.5,11])]},
    {cap:'X1 goes underneath the screen. That is a Fill.',a:[C('x1',[13.5,6],[15,4])]},
    {cap:'FILL: 1 fills up to the wing. 4 rolls hard to the rim.',a:[C(1,[18,22],[23,12]),C(4,[3,8],[11,7]),C('x1',[15.5,20]),C('x4',[5,9.5])]},
-   {cap:'No pass? 4, the basket cutter, fills the corner.',a:[C(4,SP.rc,[12,3])]}
-  ],end:'Post dribbles to a side: that wing and corner split. Any of the four split reads works the same way.'},
+   {cap:'No pass? 4, the basket cutter, goes through to the far corner, opposite the post. 2 lifts from that corner to the wing, and 3 rotates up top.',a:[C(4,SP.lc,[-10,3]),C(2,[-18,22],[-23,12]),C(3,[-7,26],[-13,27]),C('x4',[-17,6],[-8,5]),C('x2',[-15,20.5],[-19,12]),C('x3',[-6,23])]}
+  ],end:'Post dribbles to a side: that wing and corner split. Any of the four split reads works the same way. The basket cutter goes through to the far corner, opposite the post.'},
 
  {id:'fo-slip',series:'5 Out',stage:1,title:'Wing Is Overplayed: Slip',sub:'Post dribbles to her side, wing slips',
   start:with_(FO,FD_TOP,{x3:[-16,23.5]}),ball:'5',
@@ -2197,7 +2269,7 @@ PLAYS.push(
    {cap:'3 starts down at X2 for the split.',a:[C(3,[-16.5,13]),C('x3',[-14,15])]},
    {cap:'SLIP: before the screen is set, 3 slips to the rim. 2 fills up to the wing.',a:[C(3,[-3,8],[-10,9]),C(2,[-18,22],[-23,12])]},
    {cap:'5 hits 3 on the slip.',a:[P(5,3)]}
-  ],end:'Wing overplayed in 5 Out: the post dribbles to her, and she Slips the split.'},
+  ],end:'Wing overplayed in 5 Out: the post dribbles to her, and she Slips the split. No pass? She goes through to the far corner, opposite the post.'},
 
  {id:'fo-postdeny',series:'5 Out',stage:1,title:'Post Is Denied',sub:'Backcut, then come back high',
   start:with_(FO,FD_RW,{x5:[4,23.5]}),ball:'4',
@@ -3144,11 +3216,11 @@ READS.push(
    {t:'Follow your pass',why:'Slot to slot: interchange away.'},
    {t:'Stand and watch',why:'Slot to slot: interchange away.'}],
   show:[{a:[C(1,SP.lw,[-15,24]),C(3,SP.ls,[-13,20])]}]},
- {id:'zm-r-wing',series:'Motion vs Zone',you:'2',ball:'4',pos:with_(LOW,ZM_Z,{1:SP.lw,3:SP.ls}),ctx:[P(2,4)],
+ {id:'zm-r-wing',series:'Motion vs Zone',you:'2',ball:'4',pos:with_(LOW,ZM_Z,{1:SP.lw,3:SP.ls,5:[6.4,10.5]}),ctx:[P(2,4)],
   sit:'Zone offense. You just passed to the wing.',
   q:'What do you do?',
   choices:[
-   {t:'Cut through to the other side',ok:true,why:'Pass to a wing or corner: cut through to the other side.'},
+   {t:'Cut through to the other side',ok:true,why:'Pass to a wing or corner: cut through to the corner opposite the post.'},
    {t:'Interchange away',why:'That is slot to slot. Pass to the wing: cut through.'},
    {t:'Stay at the slot',why:'Pass to a wing or corner: cut through to the other side.'},
    {t:'Go screen the wing',why:'Pass to a wing or corner: cut through to the other side.'}],
@@ -3297,13 +3369,15 @@ const CATS=[
   {id:'defense',title:'Defense',sub:'Man and Zone Defenses, Presses',sections:[
     {id:'mand',title:'Man Defenses',sub:'Half court and full court man-to-man',groups:[{id:'m5',title:'5',sub:'Our half court man-to-man: all five pick up at half court',series:['5']},{id:'manrules',title:'Man Rules',sub:'The rules for all our man defenses',series:['Man Rules']},{id:'ballscreens',title:'Ball Screen Coverages',sub:'Switch or Fire, and where our help goes',series:['Ball Screens']},{id:'postd',title:'Post Defense',sub:'Front from the baseline side. Caught behind? Make her go middle',series:['Post D']}]},  /* Built but hidden until Coach finalizes the defenses. To restore, put these back in groups: {id:'manrules',title:'Rules',sub:'The rules for all our man defenses',series:['Man Rules']}, {id:'ballscreens',title:'Ball Screen Coverages',sub:'Switch or Fire, and where our help goes',series:['Ball Screens']}, {id:'postd',title:'Post Defense',sub:'Front from the baseline side. Caught behind? Make her go middle',series:['Post D']}, {id:'m5',title:'5',sub:'All five pick up at half court',series:['5']}, {id:'m6',title:'6',sub:'5+1: one is up turning',series:['6']}, {id:'m7',title:'7',sub:'5+2: two are up turning',series:['7']}, {id:'m8',title:'8',sub:'5+3: three are up turning',series:['8']}, {id:'m9',title:'9',sub:'5+4: four are up turning',series:['9']}, {id:'m10',title:'10',sub:'5+5: all five are up turning',series:['10']} */
     {id:'zoned',title:'Zone Defenses',sub:'2-3, 1-3-1 and our jumps',groups:[{id:'z2',title:'2',sub:'Our 2-3 zone: wings high, middle takes the high post',series:['2']}]},
-    {id:'press',title:'Presses',sub:'6-10: man-to-man presses',groups:[{id:'m6',title:'6',sub:'5+1: one is up turning',series:['6']},{id:'m7',title:'7',sub:'5+2: two are up turning',series:['7']},{id:'m8',title:'8',sub:'5+3: three are up turning',series:['8']},{id:'m9',title:'9',sub:'5+4: four are up turning',series:['9']},{id:'m10',title:'10',sub:'5+5: all five are up turning',series:['10']}]}]},
+    {id:'press',title:'Presses',sub:'6-10 man presses, 20 zone press',groups:[{id:'m6',title:'6',sub:'5+1: one is up turning',series:['6']},{id:'m7',title:'7',sub:'5+2: two are up turning',series:['7']},{id:'m8',title:'8',sub:'5+3: three are up turning',series:['8']},{id:'m9',title:'9',sub:'5+4: four are up turning',series:['9']},{id:'m10',title:'10',sub:'5+5: all five are up turning',series:['10']},{id:'z20',title:'20',sub:'Our 2-2-1 zone press: a full-court 2-3',series:['20']}]}]},
   {id:'blob',title:'BLOBs',sub:'Baseline Out-of-Bounds Plays',groups:[{id:'b1',title:'BLOB 1',sub:'Zone: like BLOB 2, 1 in the playside corner',series:['BLOB 1']},{id:'b2',title:'BLOB 2',sub:'Zone: three across the free throw line, 1 in the corner',series:['BLOB 2']},{id:'b3',title:'BLOB 3',sub:'Three across: screen the middle, 2 cuts to the ball',series:['BLOB 3']},{id:'b4',title:'BLOB 4',sub:'Like 3: catch it high, throw it back to 4',series:['BLOB 4']},{id:'b5',title:'BLOB 5',sub:'Box: double screen across, enter to the corner, post up',series:['BLOB 5']},{id:'b6',title:'BLOB 6',sub:'Box: 5 pops to the corner, 3 screens for 1',series:['BLOB 6']},{id:'b7',title:'BLOB 7',sub:'Like BLOB 5, then 5 screens for 3 and rolls',series:['BLOB 7']},{id:'b8',title:'BLOB 8',sub:'Box: 5 and 3 step together, double screen for 1',series:['BLOB 8']},{id:'b9',title:'BLOB 9',sub:'Box: 2 screens for 3, then 5 screens the screener',series:['BLOB 9']},{id:'b10',title:'BLOB 10',sub:'Box, 2 inbounds: swing it, stagger for 2',series:['BLOB 10']},{id:'b11',title:'BLOB 11',sub:'Looks like 10: 2 fakes left, comes back to the right corner',series:['BLOB 11']}]}  /* BLOB 3 is final (Coach) but hidden until more BLOBs are ready: {id:'b3',title:'BLOB 3',sub:'Three across: screen the middle, 2 cuts to the ball',series:['BLOB 3']} */,
   {id:'slob',title:'SLOBs',sub:'Sideline Out-of-Bounds Plays',groups:[{id:'kansas',title:'Kansas',sub:'Get it to the corner, then the lob',series:['Kansas']},{id:'kansas2',title:'Kansas 2',sub:'Looks like Kansas, then a back screen and lob',series:['Kansas 2']}]}  /* Kansas + Kansas 2 are built but hidden until Coach finishes reviewing them: add back {id:'kansas',title:'Kansas',series:['Kansas','Kansas 2']} */
 ];
-const SERIES_SUB={'2':'Our 2-3 zone: wings high, middle takes the high post','Motion vs Zone':'Run Motion: split around the opposite elbow','3 Guard':'Press break vs even fronts (2-2-1, 2-1-2)','2 Guard':'Press break vs odd fronts (1-2-2, diamond, 1-3-1)',Transition:'Primary break first, then rim runner, wings and slots',Rules:'The rules every play is built on, and reading the floor',Low:'Two slots, two wings, post on the block',Splits:'Post touch: Fill, Curl, Basket or Slip',Point:'Post at her elbow: Split Away and the back screen','5 Out':'Post up top: dribble to a side to split','Man Rules':'The rules for all our man defenses','Ball Screens':'Switch or Fire, and where our help goes','Post D':'Front from the baseline side. Caught behind? Make her go middle','Kansas':'Get it to the corner, then the lob','BLOB 1':'Zone: like BLOB 2, 1 in the playside corner','BLOB 2':'Zone: three across the free throw line, 1 in the corner','BLOB 3':'Three across: screen the middle, 2 cuts to the ball','BLOB 4':'Like 3: catch it high, throw it back to 4','BLOB 5':'Box: double screen across, enter to the corner, post up','BLOB 6':'Box: 5 pops to the corner, 3 screens for 1','BLOB 7':'Like BLOB 5, then 5 screens for 3 and rolls','BLOB 10':'Box, 2 inbounds: swing it, stagger for 2','BLOB 11':'Looks like 10: 2 fakes left, comes back to the right corner','BLOB 8':'Box: 5 and 3 step together, double screen for 1','BLOB 9':'Box: 2 screens for 3, then 5 screens the screener','Kansas 2':'Looks like Kansas, then a back screen and lob','5':'All five pick up at half court','6':'5+1: one is up turning','7':'5+2: two are up turning','8':'5+3: three are up turning','9':'5+4: four are up turning','10':'5+5: all five are up turning'};
+const SERIES_SUB={'20':'Our 2-2-1 zone press: a full-court 2-3','2':'Our 2-3 zone: wings high, middle takes the high post','Motion vs Zone':'Run Motion: split around the opposite elbow','3 Guard':'Press break vs even fronts (2-2-1, 2-1-2)','2 Guard':'Press break vs odd fronts (1-2-2, diamond, 1-3-1)',Transition:'Primary break first, then rim runner, wings and slots',Rules:'The rules every play is built on, and reading the floor',Low:'Two slots, two wings, post on the block',Splits:'Post touch: Fill, Curl, Basket or Slip',Point:'Post at her elbow: Split Away and the back screen','5 Out':'Post up top: dribble to a side to split','Man Rules':'The rules for all our man defenses','Ball Screens':'Switch or Fire, and where our help goes','Post D':'Front from the baseline side. Caught behind? Make her go middle','Kansas':'Get it to the corner, then the lob','BLOB 1':'Zone: like BLOB 2, 1 in the playside corner','BLOB 2':'Zone: three across the free throw line, 1 in the corner','BLOB 3':'Three across: screen the middle, 2 cuts to the ball','BLOB 4':'Like 3: catch it high, throw it back to 4','BLOB 5':'Box: double screen across, enter to the corner, post up','BLOB 6':'Box: 5 pops to the corner, 3 screens for 1','BLOB 7':'Like BLOB 5, then 5 screens for 3 and rolls','BLOB 10':'Box, 2 inbounds: swing it, stagger for 2','BLOB 11':'Looks like 10: 2 fakes left, comes back to the right corner','BLOB 8':'Box: 5 and 3 step together, double screen for 1','BLOB 9':'Box: 2 screens for 3, then 5 screens the screener','Kansas 2':'Looks like Kansas, then a back screen and lob','5':'All five pick up at half court','6':'5+1: one is up turning','7':'5+2: two are up turning','8':'5+3: three are up turning','9':'5+4: four are up turning','10':'5+5: all five are up turning'};
 const SERIES_TITLE={'Man Rules':'Man Defense Rules','Ball Screens':'Ball Screen Coverages','Post D':'Post Defense'};
 const stitle=x=>SERIES_TITLE[x]||x;
+/* Hard rule of Motion (Coach 12/2): after a basket cut, always end up opposite the post. */
+[LOW_RULES,SPLIT_RULES,POINT_RULES,FIVE_RULES,ZM_RULES['Motion vs Zone']].forEach(r=>r.splice(1,0,['Basket cut: always end up opposite the post.','After any basket cut, finish in the corner opposite the post. Every time, in every part of Motion.']));
 const SERIES_RULES=Object.assign({Transition:TRANS_RULES,Rules:RULES,Low:LOW_RULES,Splits:SPLIT_RULES,Point:POINT_RULES,'5 Out':FIVE_RULES,'Man Rules':HCM_RULES,'Ball Screens':BS_RULES,'Post D':PD_RULES},NUM_RULES,KAN_RULES,BLOB_RULES,PB_RULES,ZM_RULES,Z2_RULES);
 /* Only series listed in CATS are live: hidden ones stay out of plays, quizzes and the Daily 5. */
 const LIVE=new Set();CATS.forEach(c=>(c.sections?[].concat(...c.sections.map(x=>x.groups)):c.groups).forEach(g=>g.series.forEach(x=>LIVE.add(x))));
