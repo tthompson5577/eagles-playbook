@@ -589,6 +589,10 @@ const NUM_RULES={
   '9':[['5+4: four are up turning.','One waits at half court. Everything else follows our man rules.'],['Who is up turning? Coach tells you.','Coach names who is up turning (\u201cyou two are up turning in 7\u201d), or which of their players to take away (whoever is guarding her is up turning). Often both. Everyone else waits at half court.']],
   '10':[['5+5: all five are up turning.','Everything else follows our man rules.']]
 };
+/* Coach 12/2: switching full court, tips from behind */
+const DENY_RULE={'6':['No need to deny.','They will have someone open anyway. Guard your player and keep her in front of you.'],'7':['No need to deny.','They will have someone open anyway. Guard your player and keep her in front of you.'],'8':['Deny if you want: be really aggressive.','The three up turners can deny their player, but they do not have to. Either way, get really aggressive.'],'9':['Full deny, except one spot.','Everyone up turning denies, except the player on the inbounder.'],'10':['Full deny, except one spot.','Everyone denies, except the player on whoever is furthest from the ball. She plays off and makes sure she can see anybody going deep.']};
+['6','7','8','9','10'].forEach(n=>NUM_RULES[n].push(DENY_RULE[n]));
+['6','7','8','9','10'].forEach(n=>NUM_RULES[n].push(['Switch everything, full court.','The closest one to the ball takes her. '+(n==='6'?'In 6, the one up turning chases the ball.':'Up turners work together: switch, or just take whoever is closer.')+(n==='10'||n==='9'?'':' Everyone past half court: eyes up, and be ready to switch too.')],['Beat? Get a tip from behind.','Beat on the dribble, or they pass ahead? Do not quit: sprint and try to tip it from behind.']));
 const THEM={o1:[-6,27],o2:[8,26],o3:[-20,17],o4:[20,17],o5:[-7.5,8]};
 /* ball at the left slot */
 const HCM_TOP=Object.assign({},THEM,{1:[-5.1,23.6],2:[4.8,24.6],3:[-17.2,18.8],4:[6,13],5:[-6.4,11.2]});
@@ -634,27 +638,91 @@ PLAYS.push(
   ],end:'All five pick up at half court. Always pressure the ball.'}
 );
 
-/* 6-10 diagrams: N-5 of ours are "up turning" (example: 1, then 2, then 3...). Full court; we defend the top basket. */
+/* 6-10 diagrams (Coach 12/2): only one more of them is back than we have up turning: the inbounder + one other in 6.
+   The rest are already past half court with our players. The first ball handler dribbles twice and passes back to the inbounder;
+   we switch: the closest one to the ball takes her. Full court; we defend the top basket. */
 (function(){
-  const OPP0={o1:[-3,82],o2:[11,80],o3:[-17,74],o4:[17,74],o5:[2,66]};
-  const OPP1={o1:[-3,49.6],o2:[10,49.6],o3:[-16,48.6],o4:[16,48.6],o5:[2,47.6]};
-  const UP0={1:[-3,78.6],2:[10,76.8],3:[-16,70.8],4:[16,70.8],5:[2,62.8]};
-  const WAIT={1:[-3,46],2:[10,46],3:[-16,45],4:[16,45],5:[2,44]};
+  const INB=[-4,96],IN2=[-4,86.5],DRIB=[-12,74];
+  const BACK={o2:[-10,81],o3:[10,81],o4:[-17,72],o5:[17,72]};
+  const FRONT={o2:[-12,40],o3:[12,40],o4:[-19,32],o5:[5,30]};
   const WORD={6:'one is',7:'two are',8:'three are',9:'four are',10:'all five are'};
-  const NAMES=['1','2','3','4','5'];
+  const NUM={1:'one other',2:'two others',3:'three others',4:'the other four'};
+  const NAMES=['1','2','3','4','5'],R=['o2','o3','o4','o5'];
+  const r1=v=>Math.round(v*10)/10,dist=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1]);
+  const deny=(man,ball)=>{const dx=ball[0]-man[0],dy=ball[1]-man[1],L=Math.hypot(dx,dy)||1;return [r1(man[0]+dx/L*3.2),r1(man[1]+dy/L*3.2)];};
+  const onBall=o=>[o[0],r1(o[1]-3)];  /* between her and our basket */
+  const lst=a=>a.length===1?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1];
   for(let n=6;n<=10;n++){
-    const k=n-5,up=NAMES.slice(0,k),wait=NAMES.slice(k);
-    const start=Object.assign({},OPP0);
-    up.forEach(p=>start[p]=UP0[p]);wait.forEach(p=>start[p]=WAIT[p]);
-    const list=up.length===1?up[0]:up.length===5?'all five of us':up.slice(0,-1).join(', ')+' and '+up[up.length-1];
+    const k=n-5,back=R.slice(0,Math.min(k,4)),front=R.slice(Math.min(k,4));
+    const up=NAMES.slice(0,k),wait=NAMES.slice(k);
+    const start={o1:INB},guard={};
+    back.forEach(o=>start[o]=BACK[o]);front.forEach(o=>start[o]=FRONT[o]);
+    /* who guards whom, and how: 6-7 guard straight up (no deny), 8 denies, 9 denies except the one on the inbounder,
+       10 denies except the one on the player furthest from the ball (she plays off and sees anybody going deep) */
+    const FAR=[15,61];if(k>=4)start.o5=FAR;
+    const mode={};
+    if(k<=3)up.forEach((p,i)=>{guard[p]=back[i];mode[p]=k<=2?'goal':'deny';});
+    else if(k===4){['o2','o3','o4'].forEach((o,i)=>{guard[up[i]]=o;mode[up[i]]='deny';});guard['4']='o1';mode['4']='ball';}
+    else{['o2','o3','o4'].forEach((o,i)=>{guard[up[i]]=o;mode[up[i]]='deny';});guard['4']='o5';mode['4']='deep';guard['5']='o1';mode['5']='ball';}
+    up.forEach(p=>{const o=guard[p],m=start[o];start[p]=mode[p]==='ball'?[INB[0],INB[1]-4]:mode[p]==='deny'?deny(m,INB):mode[p]==='deep'?[r1(m[0]-2),r1(m[1]-6)]:onBall(m);});
+    if(k===4){guard['5']='o5';start['5']=onBall(FAR);}
+    else wait.forEach((p,i)=>{const o=i<front.length?front[i]:'o1';guard[p]=o;start[p]=o==='o1'?[-4,45]:[r1(FRONT[o][0]*0.85),r1(FRONT[o][1]-3.5)];});
+    const list=up.length===1?up[0]:up.length===5?'all five of us':lst(up);
+
+    /* positions as the play goes */
+    const at=Object.assign({},start);
+    const s2=[P('o1','o2'),C('o1',IN2,[-5,91])];at.o1=IN2;
+    if(mode['1']==='deny'){s2.push(C('1',onBall(BACK.o2)));at['1']=onBall(BACK.o2);}
+    const gIn=up.find(p=>guard[p]==='o1');if(gIn){s2.push(C(gIn,onBall(IN2)));at[gIn]=onBall(IN2);}
+    /* 2 dribbles up the left side; her defender stays with her */
+    const s3=[D('o2',DRIB)];at.o2=DRIB;
+    const g2=Object.keys(guard).find(p=>guard[p]==='o2');
+    if(g2){s3.push(C(g2,onBall(DRIB)));at[g2]=onBall(DRIB);}
+    /* pass back to the inbounder: the closest up turner takes the ball; the others take the nearest of the rest */
+    const backOpp=['o1'].concat(up.map(p=>guard[p]).filter(o=>o!=='o1'));
+    const order=up.slice().sort((x,y)=>dist(at[x],IN2)-dist(at[y],IN2));
+    const ng={},taken={};
+    const ballP=order[0];ng[ballP]='o1';taken.o1=1;
+    order.slice(1).forEach(p=>{const o=backOpp.filter(o=>!taken[o]).sort((u,v)=>dist(at[p],at[u])-dist(at[p],at[v]))[0];ng[p]=o;taken[o]=1;});
+    const free=backOpp.filter(o=>!taken[o]);  /* nobody up on her: the half-court waiter picks her up */
+    const s5=[C(ballP,onBall(IN2))];
+    order.slice(1).forEach(p=>{const o=ng[p],tgt=o==='o2'?onBall(DRIB):deny(at[o],IN2);if(dist(tgt,at[p])>0.5)s5.push(C(p,tgt));});
+    let cap5;
+    if(k===1)cap5='6 has one up turning, so 1 chases the ball: she sprints to the inbounder and pressures her. 5 is waiting at half court and picks up the player 1 left.';
+    else{
+      const sw=order.slice(1).filter(p=>ng[p]!==guard[p]).sort();
+      cap5='It is a switching defense: the closest one to the ball takes her. '+ballP+' is closest, so she takes the ball.';
+      if(guard[ballP]!=='o1'&&sw.length)cap5+=' '+lst(sw)+(sw.length>1?' switch':' switches')+' to whoever is closest.';
+      const stay=order.slice(1).filter(p=>ng[p]===guard[p]).sort();
+      if(stay.length)cap5+=' '+lst(stay)+(stay.length>1?' stay':' stays')+' with '+(stay.length>1?'their':'her')+' player.';
+      if(free.length)cap5+=' The one nobody is on? Whoever waits at half court picks her up.';
+    }
+    if(front.length)cap5+=' Everyone past half court: eyes up, and be ready to switch too.';
+    const fg=Object.assign({},guard,ng);
+    if(free.length){const w=wait.find(p=>guard[p]==='o1');if(w)fg[w]=free[0];}
+    Object.keys(ng).forEach(p=>{at[p]=s5.find(a=>a.p===p)?s5.find(a=>a.p===p).to:at[p];});
+    /* beat on the dribble: chase and tip it from behind. Then a pass ahead: up turners sprint back for a tip from behind. */
+    const BEAT=[-3,61],T=front.length?front[0]:'o3';
+    const s6=[D('o1',BEAT),C(ballP,[-1.2,64],[-5,72])];at.o1=BEAT;at[ballP]=[-1.2,64];
+    if(!front.length){const tg=Object.keys(fg).find(p=>fg[p]==='o3');s6.push(C('o3',[14,46],[15,62]));at.o3=[14,46];if(tg){s6.push(C(tg,[15,50],[16,64]));at[tg]=[15,50];}}
+    const s7=[P('o1',T)];
+    up.forEach(p=>{if(fg[p]===T)return;const q=at[p],to=[r1(q[0]*0.6+(at[T][0])*0.4),r1(Math.max(at[T][1]+4,q[1]-16))];s7.push(C(p,to));at[p]=to;});
+    /* final: everyone into the half court and our man rules. T has the ball and brings it to the slot. */
+    const spot={o1:'o1',o2:'o2',o3:'o3',o4:'o4',o5:'o5'};spot[T]='o1';spot.o1=T;
+    const hcm=o=>HCM_TOP[spot[o].slice(1)];
     const steps=[
-      {cap:n+' = 5+'+k+': '+WORD[n]+' up turning. In this example Coach has '+list+' up turning'+(k<5?'; everyone else waits at half court.':'.')+' Up turners pick up full court and pressure the whole way.',
-       a:[D('o1',OPP1.o1),C('o2',OPP1.o2),C('o3',OPP1.o3),C('o4',OPP1.o4),C('o5',OPP1.o5)].concat(up.map(p=>C(p,WAIT[p])))},
-      {cap:(k<5?'Everyone is matched up at half court. ':'All five pressured them all the way up the floor. ')+'Now everyone gets into our man rules: pressure the ball, deny one pass away, help two away, front the post.',
-       a:[D('o1',THEM.o1),C('o2',THEM.o2),C('o3',THEM.o3),C('o4',THEM.o4),C('o5',THEM.o5,[-8,22])].concat(NAMES.map(p=>C(p,HCM_TOP[p])))}
+      {cap:n+' = 5+'+k+': '+WORD[n]+' up turning. In this example Coach has '+list+' up turning. They have the inbounder and '+NUM[Math.min(k,4)]+' back'+(front.length?'; the rest are already past half court, and our other players are with them.':'.')+(k<=3?' One of us waits at half court.':'')+[' We do not need to deny: they will have someone open anyway. Guard your player and keep her in front of you.',' We do not need to deny: they will have someone open anyway. Guard your player and keep her in front of you.',' The three up turners can deny, but they do not have to. Either way, get really aggressive.',' Full deny everywhere except one spot: 4, on the inbounder. 5 has the player furthest up the floor.',' Full deny everywhere except one spot: 4, on the player furthest from the ball. She plays off and makes sure she can see anybody going deep. 5 is on the inbounder.'][k-1],a:[]},
+      {cap:k<=2?'The inbound. Up turners stay with their player and pressure the whole way.':'They get it in anyway. Up turners pressure the whole way.',a:s2},
+      {cap:'She takes a couple of dribbles up the sideline. '+(g2?g2+' stays with her.':''),a:s3},
+      {cap:'She passes it back to the inbounder.',a:[P('o2','o1')]},
+      {cap:cap5,a:s5},
+      {cap:'She beats us with the dribble. Do not quit on it: '+ballP+' sprints after her and tries to tip it from behind.',a:s6},
+      {cap:'She passes it ahead. '+(up.length>1?'Every up turner sprints back':ballP+' sprints back')+', looking for a tip from behind.',a:s7},
+      {cap:'They bring it up. Everyone is matched up, and now it is our man rules: pressure the ball, deny one pass away, help two away, front the post.',
+       a:['o1','o2','o3','o4','o5'].map(o=>o===T?D(o,THEM.o1):C(o,THEM[spot[o]],o==='o5'?[-8,22]:undefined)).concat(NAMES.map(p=>C(p,hcm(fg[p]))))}
     ];
     PLAYS.push({id:'upturn-'+n,series:String(n),title:n+': Up Turning',sub:'5+'+k+': '+WORD[n]+' up turning',view:'full94',start,ball:'o1',steps,
-      end:'Coach tells you who is up turning: by name, or by which of their players to take away. Everyone else waits at half court.'+(k===5?' In 10, all five are up turning.':'')});
+      end:'We switch everything: the closest one to the ball takes her. Beat on the dribble or a pass ahead? Sprint and get a tip from behind. '+(k===1?'In 6, the one up turning chases the ball.':'Up turners work together: switch, or just take whoever is closer.')+' Everyone else picks up at half court.'});
   }
 })();
 
