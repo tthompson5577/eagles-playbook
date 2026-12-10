@@ -1485,103 +1485,177 @@ READS.push(
    {t:'Go trap the ball',why:'1 has the ball. Front the low post.'}],
   show:[{a:[C(3,[-9.8,9.8]),C(5,[-6,6])]}]}
 );
-/* ===== 20 = our zone press (Coach 12/2): a 2-2-1 that is a full-court 2-3. We defend the TOP basket (full94 view). ===== */
-Z2_RULES['20']=[
-  ['20 is our 2-2-1.','It is a full-court 2-3 zone: the same five spots, stretched out up the floor.'],
-  ['Guards up: pressure the ball.','1 and 2 go up and pressure the ball.'],
-  ['Wings around half court.','3 and 4 are around half court, looking to jump passes and to trap.'],
-  ['Wings: keep it out of the middle.','A lot of press breaks put someone in the middle around half court, or send cutters through there. 3 and 4 work to keep the ball out of the middle of the court.'],
-  ['The middle is the back.','5, the middle of our 2-3, is the back of the press. She can jump a pass, but the basket has to be protected.'],
-  ['Then fall into 2.','Once they get it past us, sprint back into our 2-3 zone.']];
-const P20={o1:[-8,96],o2:[-11,80],o3:[11,80],o4:[-19,62],o5:[19,62],1:[-9,84.5],2:[9,84.5],3:[-14,52],4:[14,52],5:[0,30]};
+/* ===== Green = our 2-2-1 full-court trap (Coach 12/9, from the 2022-23 sheet). 20 was taken off. We defend the TOP basket (full94). =====
+   First row (1, 2) around their free-throw line; second row (3, 4) in front of half court; 5 back. Keep it out of the middle, force a sideline pass,
+   then a sideline dribble: on-ball rides her hip, ball-side second row traps near half court. Break it = fall back into man. */
+const GREEN_RULES={Green:[
+  ['Green is our 2-2-1 trap.','A full-court trap. The first row (1 and 2) starts around their free-throw line. The second row (3 and 4) starts in front of half court. 5 is back.'],
+  ['First row: let them catch.','1 and 2 let them catch the inbound. Then keep the ball out of the middle and pressure her so she dribbles up the sideline.'],
+  ['Guards stay level.','1 and 2 stay on the same level. They move together down the court.'],
+  ['Keep it out of the middle.','Both rows work to keep the ball out of the middle. We want to force a pass to a sideline.'],
+  ['5: nobody deeper than you.','5 mirrors the ball and makes sure no one is deeper than she is.'],
+  ['Pass to the sideline: everyone slides.','On-ball: force her to dribble up the sideline. The other one in the first row steps toward the ball, looking for a steal. Ball-side second row drops back a little past half court, to bait her into dribbling up the sideline. Backside second row stays just in front of half court and takes away anyone in the middle. If nobody is in the middle, she does not need to come up as much.'],
+  ['Reversal: pinch the middle.','On a pass back, both rows slide with the ball and pinch the middle. The first two rows stay in a box. We still want a sideline dribble or a skip pass.'],
+  ['Sideline dribble: trap.','On-ball stays on her hip and keeps her going up the sideline. Ball-side second row sets the trap near half court: do not give up the sideline.'],
+  ['On the trap, everyone rotates.','5 rotates ball side and looks to steal the pass over the top. Backside second row sprints back to protect the basket. Backside first row stays level with the on-ball guard and takes away the middle.'],
+  ['They break it? Man.','If they break the press, we fall back into our man-to-man.']]};
+const GS={o1:[6,97],o2:[12,74],o3:[-12,74],o4:[19,36],o5:[-19,40],1:[5.5,70],2:[-6,70],3:[-13,50],4:[11,50],5:[1,27]};
+const G1={o1:[-1,87],o2:[19,84],o3:[-12,74],o4:[19,36],o5:[-6,55],1:[15,80],2:[2,80],3:[-3,50],4:[15,44],5:[6,28]};
+const G2=with_(G1,{o5:[-18,38],1:[5,79],2:[-5,79],3:[-6,56],4:[6,56],5:[0,28]});
+const G3=with_(G2,{o3:[-19,82],1:[-2,80],2:[-15,79],3:[-15,44],4:[3,50],5:[-6,28]});
+const G4=with_(G3,{o3:[-19,53],1:[-6,56],2:[-16.5,56],3:[-18.5,49],4:[0,12],5:[-13,38]});
 PLAYS.push(
- {id:'p20-base',series:'20',title:'20: Our 2-2-1 Press',sub:'A full-court 2-3: guards up, wings at half court, 5 back',view:'full94',start:P20,ball:'o1',
+ {id:'green-base',series:'Green',title:'Green: Our 2-2-1 Trap',sub:'Keep it out of the middle, force the sideline, trap at half court',view:'full94',start:GS,ball:'o1',
   steps:[
-   {cap:'20 is our 2-2-1 zone press: a full-court 2-3. 1 and 2, our guards, are up on the ball. 3 and 4, our wings, are around half court, and they work to keep the ball out of the middle. 5, the middle of our 2-3, is the back.',a:[]},
-   {cap:'They inbound it. 1 goes up and pressures the ball. 2 slides over to take away the pass to the middle.',a:[P('o1','o2'),C(1,[-12,77]),C(2,[-3,76])]},
-   {cap:'She dribbles up the sideline. 3 comes up from half court, and she and 1 trap her. 2, the other guard, gets to the middle of the court, looking for passing options to jump. 4, the backside wing, drops a little, also looking for passing options. 5 shades to the ball side, still protecting the basket.',a:[D('o2',[-17,59]),C(1,[-14,61.5]),C(3,[-18.5,55.5],[-17,52]),C(2,[-2,65]),C(4,[3,49.5]),C(5,[-5,32]),C('o1',[-2,74]),C('o4',[-18,44])]},
-   {cap:'Jump passes, but protect the basket. 2 reads the pass back and the pass to the middle. 4 reads the pass across. 5 can jump the long pass only if she can get there. The basket comes first.',a:[X('o2','o1'),X('o2','o5'),X('o2','o4')]}
-  ],end:'20: guards up and pressure the ball. Wings around half court, jumping passes and trapping. 5 is the back and protects the basket. Then we fall into 2.'},
- {id:'p20-fall',series:'20',title:'20: Fall into 2',sub:'They got past us: sprint back into our 2-3',view:'full94',
-  start:{o1:[-2,74],o2:[-17,59],o3:[11,72],o4:[-18,44],o5:[19,56],1:[-14,61.5],2:[-2,65],3:[-18.5,55.5],4:[3,49.5],5:[-5,32]},ball:'o2',
+   {cap:'Green is our 2-2-1 full-court trap. The first row, 1 and 2, starts around their free-throw line. The second row, 3 and 4, starts in front of half court. 5 is back. Goal: keep the ball out of the middle and force a pass to a sideline.',a:[]},
+   {cap:'They inbound it to the sideline. 1 and 2 let them catch it. The inbounder steps in.',a:[P('o1','o2'),C('o2',G1.o2),C('o1',G1.o1,[3,93])]},
+   {cap:'Everyone slides toward the ball. 1 forces her to dribble up the sideline. 2 steps toward the ball, looking for a steal. 4, the ball-side second row, drops back a little past half court: we want to bait her into dribbling up the sideline. 3, the backside second row, stays just in front of half court and takes away anyone in the middle. 5 mirrors the ball: nobody gets deeper than her.',
+    a:[C('o5',G1.o5),C(1,G1[1]),C(2,G1[2]),C(4,G1[4]),C(3,G1[3]),C(5,G1[5]),X('o2','o5')]},
+   {cap:'She passes it back to the middle.',a:[P('o2','o1')]},
+   {cap:'Both rows slide with the ball and pinch the middle. The first two rows stay in a box. Still no pass to the middle.',
+    a:[C('o5',G2.o5),C(1,G2[1]),C(2,G2[2]),C(3,G2[3]),C(4,G2[4]),C(5,G2[5])]},
+   {cap:'She reverses it to the other sideline.',a:[P('o1','o3'),C('o3',G3.o3)]},
+   {cap:'Same thing on this side. 2 is on the ball, forcing her up the sideline. 1 steps toward the ball, looking for a steal. 3 drops back a little past half court to bait the dribble. 4 stays just in front of half court. Nobody is in the middle now, so she does not need to come up as much. 5 mirrors the ball.',
+    a:[C(1,G3[1]),C(2,G3[2]),C(3,G3[3]),C(4,G3[4]),C(5,G3[5]),X('o3','o5')]},
+   {cap:'We got the sideline dribble. Now it is a trap. 2 stays on her hip and keeps her going up the sideline. 3 comes up and sets the trap near half court. Do not give up the sideline.',
+    a:[D('o3',G4.o3),C(2,G4[2]),C(3,G4[3])]},
+   {cap:'Everyone rotates. 5 comes ball side to steal the pass over the top. 4, the backside second row, sprints back to protect the basket. 1, the other guard, stays on the same level as 2 and takes away the middle. The guards move down the court together.',
+    a:[C(5,G4[5]),C(4,G4[4],[4,34]),C(1,G4[1],[-3,68]),X('o3','o5'),X('o3','o4')]}
+  ],end:'Green: keep it out of the middle and force the sideline. Sideline dribble = trap near half court; do not give up the sideline. If they break it, we fall back into man.'},
+ {id:'green-break',series:'Green',title:'Green: They Break It',sub:'They got out of the trap: fall back into man',view:'full94',start:G4,ball:'o3',
   steps:[
-   {cap:'They got it out of the trap and up the sideline.',a:[P('o2','o4')]},
-   {cap:'Everyone sprints back into 2, our 2-3 zone: 1 and 2 up top, 3 and 4 on the wings, 5 in the middle.',
-    a:[D('o4',Z2.o3),C('o1',Z2.o1),C('o2',Z2.o4),C('o3',Z2.o2),C('o5',Z2.o5),C(1,Z2[1]),C(2,Z2[2]),C(3,Z2[3]),C(4,Z2[4]),C(5,Z2[5])]}
-  ],end:'Once they beat the press, sprint back into 2. Same spots, same rules as our 2-3.'}
+   {cap:'They got it out of the trap, up the sideline.',a:[P('o3','o5')]},
+   {cap:'Green is broken, so we fall back into our man-to-man. Sprint back, find your player, and it is our man rules.',
+    a:[D('o5',THEM.o1),C('o3',THEM.o3),C('o4',THEM.o4),C('o2',THEM.o2,[12,40]),C('o1',THEM.o5,[-4,40]),
+       C(5,HCM_TOP[1]),C(3,HCM_TOP[3]),C(4,HCM_TOP[4]),C(1,HCM_TOP[2]),C(2,HCM_TOP[5],[-10,30])]}
+  ],end:'If they break the press, we fall back into our man-to-man.'}
 );
 READS.push(
- {id:'p20-r-back',series:'20',you:'5',ball:'o1',view:'full94',pos:P20,
-  sit:'Coach calls 20. You are 5.',
+ {id:'green-r-rows',series:'Green',you:'3',ball:'o1',view:'full94',pos:GS,
+  sit:'Coach calls Green. You are 3.',
+  q:'Where do you start?',
+  choices:[
+   {t:'Second row, in front of half court',ok:true,why:'3 and 4 are the second row. They start in front of half court.'},
+   {t:'First row, at their free-throw line',why:'That is 1 and 2. You are the second row.'},
+   {t:'Back, protecting the basket',why:'That is 5. You are the second row, in front of half court.'},
+   {t:'Guarding the inbounder',why:'Nobody guards the inbounder in Green. You are the second row.'}],
+  show:[]},
+ {id:'green-r-goal',series:'Green',you:'',ball:'o1',view:'full94',pos:GS,
+  sit:'Coach calls Green.',
+  q:'What is our goal?',
+  choices:[
+   {t:'Keep it out of the middle',ok:true,why:'Both rows keep the ball out of the middle. We want to force a pass to a sideline.'},
+   {t:'Deny every pass',why:'Green is a zone trap. Keep it out of the middle and force a sideline pass.'},
+   {t:'Trap the inbounder',why:'We keep it out of the middle and force a pass to a sideline.'},
+   {t:'Steal the inbound pass',why:'Keep it out of the middle. Force a pass to a sideline.'}],
+  show:[]},
+ {id:'green-r-catch',series:'Green',you:'2',ball:'o1',view:'full94',pos:GS,
+  sit:'Green. They are about to inbound it. You are 2, in the first row.',
+  q:'Do you deny the inbound?',
+  choices:[
+   {t:'No: let them catch it',ok:true,why:'The first row lets them catch. Then keep it out of the middle and pressure her toward the sideline.'},
+   {t:'Yes: deny everyone',why:'Let them catch. Then pressure her toward the sideline.'},
+   {t:'Trap the inbounder',why:'Let them catch it. Keep it out of the middle.'},
+   {t:'Drop back to half court',why:'You are the first row. Let them catch, then pressure.'}],
+  show:[]},
+ {id:'green-r-level',series:'Green',you:'1',ball:'o3',view:'full94',pos:with_(G3,{o3:[-19,70],2:[-16.5,73]}),ctx:[D('o3',[-19,70])],
+  sit:'Green. 2 is pressuring her up the far sideline. You are 1, the other guard.',
   q:'Where are you?',
   choices:[
-   {t:'The back: protect the basket',ok:true,why:'5, the middle of our 2-3, is the back of the press. The basket has to be protected.'},
-   {t:'Up on the inbounder',why:'1 and 2 are up. You are the back.'},
-   {t:'Around half court',why:'That is 3 and 4. You are the back.'},
-   {t:'Trapping the ball',why:'The guards and wings trap. You protect the basket.'}],
-  show:[]},
- {id:'p20-r-guard',series:'20',you:'1',ball:'o2',view:'full94',pos:P20,ctx:[P('o1','o2')],
-  sit:'20. They inbounded it to your side. You are 1.',
-  q:'What do you do?',
-  choices:[
-   {t:'Go up and pressure the ball',ok:true,why:'The guards go up and pressure the ball.'},
-   {t:'Drop back to half court',why:'That is the wings. You pressure the ball.'},
-   {t:'Guard the inbounder',why:'The ball is in. Go pressure it.'},
-   {t:'Sprint back to the paint',why:'Not yet. Pressure the ball first.'}],
-  show:[{a:[C(1,[-12,77])]}]},
- {id:'p20-r-wing',series:'20',you:'3',ball:'o2',view:'full94',pos:with_(P20,{o2:[-17,62],1:[-14,64.5],2:[-6,68]}),
-  sit:'20. She is dribbling up your sideline toward half court, and 1 is on her. You are 3.',
-  q:'What do you do?',
-  choices:[
-   {t:'Come up and trap with 1',ok:true,why:'The wings are around half court, looking to trap and jump passes.'},
-   {t:'Drop back to the basket',why:'5 protects the basket. You trap.'},
-   {t:'Stay home at half court',why:'Come up and trap with 1.'},
-   {t:'Switch onto the inbounder',why:'Come up and trap the ball with 1.'}],
-  show:[{a:[C(3,[-18.5,58.5],[-17,55])]}]},
- {id:'p20-r-jump',series:'20',you:'5',ball:'o2',view:'full94',pos:with_(P20,{o2:[-17,59],1:[-14,61.5],3:[-18.5,55.5],o4:[-18,40]}),
-  sit:'20. We trapped her near half court. She throws it long, up the sideline. You are 5, the back.',
-  q:'Do you jump it?',
-  choices:[
-   {t:'Only if I can get there',ok:true,why:'You can jump passes, but the basket has to be protected. Basket first.'},
-   {t:'Always: go get it',why:'Only if you can get there. The basket comes first.'},
-   {t:'Never: stay under the rim',why:'You can jump it if you can get there. Just keep the basket protected.'},
-   {t:'Go trap the ball',why:'You are the back. Protect the basket.'}],
-  show:[]},
- {id:'p20-r-other',series:'20',you:'2',ball:'o2',view:'full94',pos:{o1:[-2,74],o2:[-17,59],o3:[11,72],o4:[-18,44],o5:[19,56],1:[-14,61.5],2:[-7,70],3:[-18.5,55.5],4:[-3,53],5:[-5,32]},
-  sit:'20. 1 and 3 are trapping her on the sideline. You are 2, the other guard.',
-  q:'Where do you go?',
-  choices:[
-   {t:'Middle of the court, reading passes',ok:true,why:'The other guard gets to the middle of the court, looking for passing options to jump.'},
-   {t:'Join the trap',why:'1 and 3 have the trap. Get to the middle and read the passes.'},
-   {t:'Sprint back to the basket',why:'5 protects the basket. You get to the middle and read the passes.'},
-   {t:'Guard the inbounder',why:'Get to the middle of the court and look to jump a pass.'}],
-  show:[{a:[C(2,[-2,65])]}]},
- {id:'p20-r-backwing',series:'20',you:'4',ball:'o2',view:'full94',pos:{o1:[-2,74],o2:[-17,59],o3:[11,72],o4:[-18,44],o5:[19,56],1:[-14,61.5],2:[-2,65],3:[-18.5,55.5],4:[10,54],5:[-5,32]},
-  sit:'20. 1 and 3 are trapping her on the far sideline. You are 4, the backside wing.',
-  q:'What do you do?',
-  choices:[
-   {t:'Drop a little, read passes',ok:true,why:'The backside wing drops a little, but she is still looking for passing options to jump.'},
-   {t:'Sprint to the trap',why:'1 and 3 have the trap. Drop a little and read the passes.'},
-   {t:'Stay out wide',why:'Drop a little toward the middle and look to jump a pass.'},
-   {t:'Drop all the way to the rim',why:'Just a little. 5 is the back. You are reading passes.'}],
-  show:[{a:[C(4,[3,49.5])]}]},
- {id:'p20-r-mid',series:'20',you:'4',ball:'o2',view:'full94',pos:{o1:[-8,96],o2:[-11,80],o3:[11,80],o4:[0,55],o5:[19,62],1:[-11,76.5],2:[4,76],3:[-14,52],4:[14,52],5:[0,30]},ctx:[P('o1','o2')],
-  sit:'20. They put a player in the middle, just past half court. You are 4, a wing.',
+   {t:'Level with 2, coming down together',ok:true,why:'The guards stay on the same level and move together down the court.'},
+   {t:'Back at the inbounder',why:'Stay level with 2. The guards move down the court together.'},
+   {t:'Way ahead, at half court',why:'Not ahead of her. Stay on the same level as 2.'},
+   {t:'Over to double the ball',why:'The trap comes from the second row. You stay level with 2.'}],
+  show:[{a:[C(1,[-5,73])]}]},
+ {id:'green-r-five',series:'Green',you:'5',ball:'o2',view:'full94',pos:G1,ctx:[P('o1','o2')],
+  sit:'Green. You are 5, at the back.',
   q:'What is your job?',
   choices:[
-   {t:'Keep the ball out of the middle',ok:true,why:'Lots of press breaks put someone in the middle around half court. The wings work to keep the ball out of the middle.'},
-   {t:'Stay wide on the sideline',why:'Be aware of the middle. Work to keep the ball out of there.'},
-   {t:'Drop back to the basket',why:'5 protects the basket. You keep the ball out of the middle.'},
-   {t:'Go trap the ball',why:'Not yet. Keep the ball out of the middle of the court.'}],
-  show:[{a:[C(4,[4,57])]}]},
- {id:'p20-r-fall',series:'20',you:'',ball:'o4',view:'full94',pos:{o1:[-2,74],o2:[-17,59],o3:[11,72],o4:[-18,44],o5:[19,56],1:[-14,61.5],2:[-2,65],3:[-18.5,55.5],4:[3,49.5],5:[-5,32]},
-  sit:'20. They got it past our trap and up the floor.',
+   {t:'Mirror the ball, nobody deeper',ok:true,why:'5 mirrors the ball and makes sure no one is deeper than she is.'},
+   {t:'Go up and trap',why:'You are the back. Mirror the ball. Nobody gets deeper than you.'},
+   {t:'Stand under the basket',why:'Mirror the ball. Make sure nobody is deeper than you.'},
+   {t:'Guard the middle at half court',why:'That is the second row. Mirror the ball, nobody deeper.'}],
+  show:[]},
+ {id:'green-r-onball',series:'Green',you:'1',ball:'o2',view:'full94',pos:with_(G1,{1:[9,77]}),ctx:[P('o1','o2')],
+  sit:'Green. They inbound it to your side. You are 1.',
+  q:'What do you do?',
+  choices:[
+   {t:'Force her up the sideline',ok:true,why:'On-ball: force the dribble up the sideline. Keep her out of the middle.'},
+   {t:'Force her to the middle',why:'Never the middle. Force her up the sideline.'},
+   {t:'Drop back to half court',why:'You are on the ball. Force her up the sideline.'},
+   {t:'Trap her right away',why:'First force her up the sideline. The trap comes near half court.'}],
+  show:[{a:[C(1,G1[1])]}]},
+ {id:'green-r-middle',series:'Green',you:'3',ball:'o2',view:'full94',pos:with_(G1,{3:[-13,50]}),ctx:[P('o1','o2')],
+  sit:'Green. They inbound it to the far sideline. You are 3, the backside second row.',
+  q:'What is your job?',
+  choices:[
+   {t:'Take away the middle',ok:true,why:'Backside second row stays just in front of half court and takes away anyone in the middle. No middle? She does not need to come up as much.'},
+   {t:'Drop back past half court',why:'That is the ball-side second row. You take away the middle.'},
+   {t:'Sprint back to the basket',why:'Not yet. Take away the pass to the middle.'},
+   {t:'Go trap the ball',why:'Take away the middle. The trap comes on the sideline dribble.'}],
+  show:[{a:[C(3,G1[3])]}]},
+ {id:'green-r-bait',series:'Green',you:'4',ball:'o2',view:'full94',pos:with_(G1,{4:[11,50]}),ctx:[P('o1','o2')],
+  sit:'Green. They inbound it to your side. You are 4, the ball-side second row.',
+  q:'What do you do?',
+  choices:[
+   {t:'Drop back a little past half court',ok:true,why:'Bait her into dribbling up the sideline. Then come up and trap near half court.'},
+   {t:'Come up and trap right away',why:'Too early. Drop back a little and bait the sideline dribble.'},
+   {t:'Take away the middle',why:'That is the backside second row. You drop back and bait the dribble.'},
+   {t:'Sprint back to the basket',why:'Just a little past half court. Bait the sideline dribble.'}],
+  show:[{a:[C(4,G1[4])]}]},
+ {id:'green-r-reverse',series:'Green',you:'2',ball:'o1',view:'full94',pos:G1,ctx:[P('o2','o1')],
+  sit:'Green. They pass it back to the middle. You are 2.',
+  q:'What do we do?',
+  choices:[
+   {t:'Pinch the middle, stay in a box',ok:true,why:'On a reversal, both rows slide with the ball and pinch the middle. The first two rows stay in a box.'},
+   {t:'Everybody trap the ball',why:'Pinch the middle and stay in a box. We want a sideline dribble or a skip pass.'},
+   {t:'Fall back into man',why:'Not yet. Pinch the middle and stay in a box.'},
+   {t:'Stay where you are',why:'Slide with the ball and pinch the middle.'}],
+  show:[{a:[C(1,G2[1]),C(2,G2[2]),C(3,G2[3]),C(4,G2[4]),C(5,G2[5])]}]},
+ {id:'green-r-trap',series:'Green',you:'3',ball:'o3',view:'full94',pos:with_(G3,{o3:[-19,62],2:[-16.5,65]}),ctx:[D('o3',[-19,62])],
+  sit:'Green. She is dribbling up your sideline, and 2 is on her hip. You are 3, the ball-side second row.',
+  q:'What do you do?',
+  choices:[
+   {t:'Trap her near half court',ok:true,why:'Ball-side second row sets the trap near half court. Do not give up the sideline.'},
+   {t:'Sprint back to the basket',why:'That is the backside second row. You trap.'},
+   {t:'Take away the middle',why:'That is the backside first row. You set the trap.'},
+   {t:'Let her by, then help',why:'Do not give up the sideline. Set the trap near half court.'}],
+  show:[{a:[C(3,[-18.5,57])]}]},
+ {id:'green-r-back',series:'Green',you:'4',ball:'o3',view:'full94',pos:with_(G4,{1:G3[1],4:G3[4],5:G3[5]}),
+  sit:'Green. 2 and 3 are trapping her on the far sideline. You are 4, the backside second row.',
+  q:'Where do you go?',
+  choices:[
+   {t:'Sprint back, protect the basket',ok:true,why:'Backside second row sprints back to protect the basket.'},
+   {t:'Join the trap',why:'2 and 3 have the trap. You protect the basket.'},
+   {t:'Take away the middle',why:'That is the backside first row. You protect the basket.'},
+   {t:'Steal the pass over the top',why:'That is 5. You sprint back and protect the basket.'}],
+  show:[{a:[C(4,G4[4],[4,34])]}]},
+ {id:'green-r-mid',series:'Green',you:'1',ball:'o3',view:'full94',pos:with_(G4,{1:G3[1],4:G3[4],5:G3[5]}),
+  sit:'Green. 2 and 3 are trapping her on the far sideline. You are 1, the backside first row.',
+  q:'Where do you go?',
+  choices:[
+   {t:'Stay level, take away the middle',ok:true,why:'The guards stay on the same level and move down the court together. You take away the middle.'},
+   {t:'Join the trap',why:'2 and 3 have the trap. You take away the middle.'},
+   {t:'Sprint back to the basket',why:'That is the backside second row. You take away the middle.'},
+   {t:'Guard the inbounder',why:'Stay level with 2 and take away the middle.'}],
+  show:[{a:[C(1,G4[1],[-3,68])]}]},
+ {id:'green-r-five2',series:'Green',you:'5',ball:'o3',view:'full94',pos:with_(G4,{5:G3[5]}),
+  sit:'Green. We trapped her near half court. You are 5.',
+  q:'What do you do?',
+  choices:[
+   {t:'Rotate ball side, steal over the top',ok:true,why:'5 rotates ball side and looks to steal any pass over the top.'},
+   {t:'Stay under the basket',why:'The backside second row protects the basket. You rotate ball side.'},
+   {t:'Join the trap',why:'Rotate ball side and look to steal the pass over the top.'},
+   {t:'Take away the middle',why:'That is the backside first row. You rotate ball side.'}],
+  show:[{a:[C(5,G4[5])]}]},
+ {id:'green-r-break',series:'Green',you:'',ball:'o5',view:'full94',pos:with_(G4,{o5:[-17,40]}),ctx:[P('o3','o5')],
+  sit:'Green. They broke the press.',
   q:'What do we do now?',
   choices:[
-   {t:'Sprint back into 2',ok:true,why:'Once they beat the press, we fall into our 2-3 zone.'},
-   {t:'Stay in the press',why:'They beat it. Sprint back into 2.'},
-   {t:'Switch to man',why:'We fall into 2, our 2-3 zone.'},
-   {t:'Trap again',why:'They are past us. Sprint back into 2.'}],
+   {t:'Fall back into man',ok:true,why:'If they break the press, we fall back into our man-to-man.'},
+   {t:'Fall back into 2',why:'Green falls back into man-to-man.'},
+   {t:'Trap again',why:'They broke it. Fall back into man.'},
+   {t:'Stay in the press',why:'They broke it. Fall back into our man-to-man.'}],
   show:[]}
 );
 
@@ -3605,16 +3679,16 @@ const CATS=[
   {id:'defense',title:'Defense',sub:'Man and Zone Defenses, Presses',sections:[
     {id:'mand',title:'Man Defenses',sub:'Half court and full court man-to-man',groups:[{id:'m5',title:'5',sub:'Our half court man-to-man: all five pick up at half court',series:['5']},{id:'manrules',title:'Man Rules',sub:'The rules for all our man defenses',series:['Man Rules']},{id:'ballscreens',title:'Ball Screen Coverages',sub:'Switch or Fire, and where our help goes',series:['Ball Screens']},{id:'postd',title:'Post Defense',sub:'Front from the baseline side. Caught behind? Make her go middle',series:['Post D']}]},  /* Built but hidden until Coach finalizes the defenses. To restore, put these back in groups: {id:'manrules',title:'Rules',sub:'The rules for all our man defenses',series:['Man Rules']}, {id:'ballscreens',title:'Ball Screen Coverages',sub:'Switch or Fire, and where our help goes',series:['Ball Screens']}, {id:'postd',title:'Post Defense',sub:'Front from the baseline side. Caught behind? Make her go middle',series:['Post D']}, {id:'m5',title:'5',sub:'All five pick up at half court',series:['5']}, {id:'m6',title:'6',sub:'5+1: one is up turning',series:['6']}, {id:'m7',title:'7',sub:'5+2: two are up turning',series:['7']}, {id:'m8',title:'8',sub:'5+3: three are up turning',series:['8']}, {id:'m9',title:'9',sub:'5+4: four are up turning',series:['9']}, {id:'m10',title:'10',sub:'5+5: all five are up turning',series:['10']} */
     {id:'zoned',title:'Zone Defenses',sub:'2-3, 1-3-1 and our jumps',groups:[{id:'z2',title:'2',sub:'Our 2-3 zone: wings high, middle takes the high post',series:['2']}]},
-    {id:'press',title:'Presses',sub:'6-10 man presses, 20 zone press',groups:[{id:'m6',title:'6',sub:'5+1: one is up turning',series:['6']},{id:'m7',title:'7',sub:'5+2: two are up turning',series:['7']},{id:'m8',title:'8',sub:'5+3: three are up turning',series:['8']},{id:'m9',title:'9',sub:'5+4: four are up turning',series:['9']},{id:'m10',title:'10',sub:'5+5: all five are up turning',series:['10']},{id:'z20',title:'20',sub:'Our 2-2-1 zone press: a full-court 2-3',series:['20']}]}]},
+    {id:'press',title:'Presses',sub:'6-10 man presses, Green 2-2-1 trap',groups:[{id:'m6',title:'6',sub:'5+1: one is up turning',series:['6']},{id:'m7',title:'7',sub:'5+2: two are up turning',series:['7']},{id:'m8',title:'8',sub:'5+3: three are up turning',series:['8']},{id:'m9',title:'9',sub:'5+4: four are up turning',series:['9']},{id:'m10',title:'10',sub:'5+5: all five are up turning',series:['10']},{id:'green',title:'Green',sub:'Our 2-2-1 full-court trap',series:['Green']}]}]},
   {id:'blob',title:'BLOBs',sub:'Baseline Out-of-Bounds Plays',groups:[{id:'b1',title:'BLOB 1',sub:'Zone: like BLOB 2, 1 in the playside corner',series:['BLOB 1']},{id:'b2',title:'BLOB 2',sub:'Zone: three across the free throw line, 1 in the corner',series:['BLOB 2']},{id:'b3',title:'BLOB 3',sub:'Three across: screen the middle, 2 cuts to the ball',series:['BLOB 3']},{id:'b4',title:'BLOB 4',sub:'Like 3: catch it high, throw it back to 4',series:['BLOB 4']},{id:'b5',title:'BLOB 5',sub:'Box: double screen across, enter to the corner, post up',series:['BLOB 5']},{id:'b6',title:'BLOB 6',sub:'Box: 5 pops to the corner, 3 screens for 1',series:['BLOB 6']},{id:'b7',title:'BLOB 7',sub:'Like BLOB 5, then 5 screens for 3 and rolls',series:['BLOB 7']},{id:'b8',title:'BLOB 8',sub:'Box: 5 and 3 step together, double screen for 1',series:['BLOB 8']},{id:'b9',title:'BLOB 9',sub:'Box: 2 screens for 3, then 5 screens the screener',series:['BLOB 9']},{id:'b10',title:'BLOB 10',sub:'Box, 2 inbounds: swing it, stagger for 2',series:['BLOB 10']},{id:'b11',title:'BLOB 11',sub:'Looks like 10: 2 fakes left, comes back to the right corner',series:['BLOB 11']}]}  /* BLOB 3 is final (Coach) but hidden until more BLOBs are ready: {id:'b3',title:'BLOB 3',sub:'Three across: screen the middle, 2 cuts to the ball',series:['BLOB 3']} */,
   {id:'slob',title:'SLOBs',sub:'Sideline Out-of-Bounds Plays',groups:[{id:'kansas',title:'Kansas',sub:'Get it to the corner, then the lob',series:['Kansas']},{id:'kansas2',title:'Kansas 2',sub:'Looks like Kansas, then a back screen and lob',series:['Kansas 2']}]}  /* Kansas + Kansas 2 are built but hidden until Coach finishes reviewing them: add back {id:'kansas',title:'Kansas',series:['Kansas','Kansas 2']} */
 ];
-const SERIES_SUB={'20':'Our 2-2-1 zone press: a full-court 2-3','2':'Our 2-3 zone: wings high, middle takes the high post','Motion vs Zone':'Run Motion: split around the opposite elbow','3 Guard':'Press break vs even fronts (2-2-1, 2-1-2)','2 Guard':'Press break vs odd fronts (1-2-2, diamond, 1-3-1)',Transition:'Primary break first, then rim runner, wings and slots',Rules:'The rules every play is built on, and reading the floor',Low:'Two slots, two wings, post on the block',Splits:'Post touch: Fill, Curl, Basket or Slip',Point:'Post at her elbow: Split Away and the back screen','5 Out':'Post up top: dribble to a side to split','Man Rules':'The rules for all our man defenses','Ball Screens':'Switch or Fire, and where our help goes','Post D':'Front from the baseline side. Caught behind? Make her go middle','Kansas':'Get it to the corner, then the lob','BLOB 1':'Zone: like BLOB 2, 1 in the playside corner','BLOB 2':'Zone: three across the free throw line, 1 in the corner','BLOB 3':'Three across: screen the middle, 2 cuts to the ball','BLOB 4':'Like 3: catch it high, throw it back to 4','BLOB 5':'Box: double screen across, enter to the corner, post up','BLOB 6':'Box: 5 pops to the corner, 3 screens for 1','BLOB 7':'Like BLOB 5, then 5 screens for 3 and rolls','BLOB 10':'Box, 2 inbounds: swing it, stagger for 2','BLOB 11':'Looks like 10: 2 fakes left, comes back to the right corner','BLOB 8':'Box: 5 and 3 step together, double screen for 1','BLOB 9':'Box: 2 screens for 3, then 5 screens the screener','Kansas 2':'Looks like Kansas, then a back screen and lob','5':'All five pick up at half court','6':'5+1: one is up turning','7':'5+2: two are up turning','8':'5+3: three are up turning','9':'5+4: four are up turning','10':'5+5: all five are up turning'};
+const SERIES_SUB={Green:'Our 2-2-1 full-court trap','2':'Our 2-3 zone: wings high, middle takes the high post','Motion vs Zone':'Run Motion: split around the opposite elbow','3 Guard':'Press break vs even fronts (2-2-1, 2-1-2)','2 Guard':'Press break vs odd fronts (1-2-2, diamond, 1-3-1)',Transition:'Primary break first, then rim runner, wings and slots',Rules:'The rules every play is built on, and reading the floor',Low:'Two slots, two wings, post on the block',Splits:'Post touch: Fill, Curl, Basket or Slip',Point:'Post at her elbow: Split Away and the back screen','5 Out':'Post up top: dribble to a side to split','Man Rules':'The rules for all our man defenses','Ball Screens':'Switch or Fire, and where our help goes','Post D':'Front from the baseline side. Caught behind? Make her go middle','Kansas':'Get it to the corner, then the lob','BLOB 1':'Zone: like BLOB 2, 1 in the playside corner','BLOB 2':'Zone: three across the free throw line, 1 in the corner','BLOB 3':'Three across: screen the middle, 2 cuts to the ball','BLOB 4':'Like 3: catch it high, throw it back to 4','BLOB 5':'Box: double screen across, enter to the corner, post up','BLOB 6':'Box: 5 pops to the corner, 3 screens for 1','BLOB 7':'Like BLOB 5, then 5 screens for 3 and rolls','BLOB 10':'Box, 2 inbounds: swing it, stagger for 2','BLOB 11':'Looks like 10: 2 fakes left, comes back to the right corner','BLOB 8':'Box: 5 and 3 step together, double screen for 1','BLOB 9':'Box: 2 screens for 3, then 5 screens the screener','Kansas 2':'Looks like Kansas, then a back screen and lob','5':'All five pick up at half court','6':'5+1: one is up turning','7':'5+2: two are up turning','8':'5+3: three are up turning','9':'5+4: four are up turning','10':'5+5: all five are up turning'};
 const SERIES_TITLE={'Man Rules':'Man Defense Rules','Ball Screens':'Ball Screen Coverages','Post D':'Post Defense'};
 const stitle=x=>SERIES_TITLE[x]||x;
 /* Hard rule of Motion (Coach 12/2): after a basket cut, always end up opposite the post. */
 [LOW_RULES,SPLIT_RULES,POINT_RULES,FIVE_RULES,ZM_RULES['Motion vs Zone']].forEach(r=>r.splice(1,0,['Basket cut: always end up opposite the post.','After any basket cut, finish in the corner opposite the post. Every time, in every part of Motion.']));
-const SERIES_RULES=Object.assign({Transition:TRANS_RULES,Rules:RULES,Low:LOW_RULES,Splits:SPLIT_RULES,Point:POINT_RULES,'5 Out':FIVE_RULES,'Man Rules':HCM_RULES,'Ball Screens':BS_RULES,'Post D':PD_RULES},NUM_RULES,KAN_RULES,BLOB_RULES,PB_RULES,ZM_RULES,Z2_RULES);
+const SERIES_RULES=Object.assign({Transition:TRANS_RULES,Rules:RULES,Low:LOW_RULES,Splits:SPLIT_RULES,Point:POINT_RULES,'5 Out':FIVE_RULES,'Man Rules':HCM_RULES,'Ball Screens':BS_RULES,'Post D':PD_RULES},NUM_RULES,KAN_RULES,BLOB_RULES,PB_RULES,ZM_RULES,Z2_RULES,GREEN_RULES);
 /* Only series listed in CATS are live: hidden ones stay out of plays, quizzes and the Daily 5. */
 const LIVE=new Set();CATS.forEach(c=>(c.sections?[].concat(...c.sections.map(x=>x.groups)):c.groups).forEach(g=>g.series.forEach(x=>LIVE.add(x))));
 for(let i=PLAYS.length-1;i>=0;i--)if(!LIVE.has(PLAYS[i].series))PLAYS.splice(i,1);
